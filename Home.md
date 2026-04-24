@@ -53,4 +53,3 @@ This project started because one developer spent hours trying to run local AI on
 
 llamdrop is the tool that should have existed already.
 
-Built by [@ypatole035-ai](https://github.com/ypatole035-ai) and contributors.
