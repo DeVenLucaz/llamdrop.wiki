@@ -1,4 +1,4 @@
-### 🦙 LLMdrop Wiki
+### 🦙 LLAMdrop Wiki
 * [[Home]]
 * [[Getting Started]]
 * [[Installation]]
