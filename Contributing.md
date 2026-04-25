@@ -1,8 +1,6 @@
-# Contributing
+Thank you. llamdrop exists for people who get left out of the AI conversation because of hardware or money. Every contribution helps someone who was in that position.
 
-Thank you. llamdrop exists for people who get left out of the AI conversation because of hardware or money. Every contribution — no matter how small — helps someone who was in that position.
-
-**All contributions are licensed under GPL v3. Everything stays free. Always.**
+**All contributions are GPL v3 licensed. Everything stays free. Always.**
 
 ---
 
@@ -10,10 +8,9 @@ Thank you. llamdrop exists for people who get left out of the AI conversation be
 
 ### 📲 Test a model on your device
 
-This is the most valuable thing you can do. Real hardware test results are what the entire model catalog is built on.
+This is the most valuable thing you can do. Real hardware test results are what the catalog is built on.
 
 If you successfully ran a model:
-
 1. Open `models.json` in the repo
 2. Find the model entry
 3. Add your device's chipset to `confirmed_devices`
@@ -22,35 +19,57 @@ If you successfully ran a model:
 
 ### 🆕 Add a new model to the catalog
 
-Before submitting, make sure:
-
-- [ ] The model is GGUF format, downloadable from HuggingFace without login
-- [ ] `"license_allows_free_use": true` — check the model's license page
-- [ ] You tested it personally on a device with ≤8 GB RAM
+Before submitting, confirm:
+- [ ] GGUF format, downloadable from HuggingFace without login
+- [ ] License allows free use — check the model's license page
+- [ ] You tested it on a device with ≤8GB RAM
 - [ ] `min_ram_gb` values come from real observation, not estimated from file size
+- [ ] `prompt_format` is set correctly (`chatml`, `llama3`, `gemma`, or `phi3`)
 - [ ] `"verified": true` only if you tested it yourself
+
+Required fields in models.json:
+```json
+{
+  "id": "model-id",
+  "name": "Display Name",
+  "tier": 2,
+  "hf_repo": "org/repo-GGUF",
+  "prompt_format": "chatml",
+  "best_for": "what it's good at",
+  "languages": ["english"],
+  "license": "Apache 2.0",
+  "verified": true,
+  "note": "Optional notes about this model",
+  "variants": {
+    "Q4_K_M": {
+      "filename": "model-q4_k_m.gguf",
+      "download_size_gb": 1.0,
+      "min_ram_gb": 2.0
+    }
+  }
+}
+```
 
 ### 🌐 Translate the UI
 
-llamdrop's users speak many languages. If you can translate the UI strings to Hindi, Spanish, Arabic, Portuguese, Swahili, or any other language, open an Issue and we'll set it up. The translation system is in `modules/i18n.py` — all strings are in one place.
+All UI strings are in `modules/i18n.py`. Currently supported: English, Hindi, Spanish, Portuguese. If you can translate to Arabic, Swahili, Bengali, or any other language — open an Issue and we'll set it up.
 
 ### 📝 Write a device guide
 
-Got llamdrop working on a specific device with some quirks? Write a short guide. Add it to `docs/devices/YOUR_DEVICE.md` and open a PR. Other users with the same hardware will find it.
+Got llamdrop working on a specific device with some quirks? Write a short guide. Add it to `docs/devices/YOUR_DEVICE.md` and open a PR.
 
 ### 🐛 Report a bug
 
 Open a GitHub Issue and include:
-
-- Device name and chipset (e.g. Oppo F19 Pro+, Dimensity 800U)
-- Total RAM and how much was free when it crashed
+- Device name and chipset
+- Output of `llamdrop doctor`
 - Exact error message
-- Which model you were running and what quantization
-- OS (Android/Termux, Linux, Raspberry Pi OS, WSL, etc.)
+- Which model you were running
+- OS (Android/Termux, Linux, Raspberry Pi OS, WSL)
 
 ### ⭐ Star the repo
 
-It helps people find llamdrop when they search for the same problem you had. That's how the people who need it most will discover it.
+It helps people find llamdrop when they search for the same problem you had.
 
 ---
 
@@ -58,41 +77,45 @@ It helps people find llamdrop when they search for the same problem you had. Tha
 
 ### Philosophy
 
-- **Keep it simple.** This codebase should be readable by someone learning Python.
-- **No unnecessary dependencies.** Standard library + `rich` for UI only. Don't add packages.
-- **Every function does one thing.** Add a comment explaining *why*, not just *what*.
-- **Error messages must be in plain language.** No raw stack traces shown to users.
-- **Python 3.8+ compatibility required.** Termux on older Android versions may have 3.8.
+- **Keep it simple.** Readable by someone learning Python.
+- **No unnecessary dependencies.** Standard library only — no extra pip packages.
+- **Every function does one thing.** Comment the *why*, not just the *what*.
+- **Plain language errors.** No raw stack traces shown to users.
+- **Python 3.8+ compatibility.** Termux on older Android may have 3.8.
 
-### Code Style
+### Module Boundaries
 
-- Snake_case for functions and variables
-- Type hints encouraged but not required
-- Keep functions under 40 lines where possible
-- No external APIs called without user consent or visibility
+Each module has one job. Don't reach across modules.
+
+| Module | Its job | Do not add |
+|---|---|---|
+| `device.py` | Hardware detection | UI, download logic |
+| `browser.py` | Model selection UI | Download triggering |
+| `downloader.py` | Download and verify | Launch logic |
+| `launcher.py` | Build llama.cpp command | Chat loop |
+| `chat.py` | Chat loop, context trim | Model selection |
+| `config.py` | Read/write config.json | Hardware detection |
+| `battery.py` | Battery reading | Any UI |
+| `benchmarks.py` | Store/read t/s scores | Any UI |
+| `doctor.py` | Health checks | Chat logic |
+| `updater.py` | Pull updates from GitHub | Any UI |
+| `hf_search.py` | HuggingFace API queries | Catalog reads |
+| `ram_monitor.py` | RAM reading | Any UI |
+| `i18n.py` | Translation strings | Any logic |
+
+### Adding a New Module
+
+If you add a new module:
+1. Add it to the `for module in ...` list in `install.sh`
+2. Add it to `UPDATE_FILES` in `modules/updater.py`
+3. Add a graceful ImportError fallback in any file that imports it
 
 ### Pull Request Process
 
 1. Fork the repo
 2. Create a branch: `git checkout -b your-change`
-3. Make your change
-4. Test it in Termux or a Linux terminal
-5. Open a PR with a clear description of what changed and why
-
-### Module Boundaries
-
-Each module has one job. Don't reach across modules — use the interfaces they expose. If you need something from `device.py` in `chat.py`, call the function, don't copy the logic.
-
-| Module | Its job | Do not add |
-|---|---|---|
-| `device.py` | Hardware detection only | UI, download logic |
-| `browser.py` | UI for model selection | Download triggering |
-| `downloader.py` | Download and verify model files | Launch logic |
-| `launcher.py` | Build and run the llama.cpp command | Chat loop |
-| `chat.py` | Chat loop, context trim, RAM warnings | Model selection |
-| `hf_search.py` | HuggingFace API queries | Catalog reads |
-| `ram_monitor.py` | RAM reading and monitoring | Any UI |
-| `i18n.py` | Translation strings | Any logic |
+3. Make your change and test it in Termux or a Linux terminal
+4. Open a PR with a clear description of what changed and why
 
 ---
 
@@ -100,10 +123,10 @@ Each module has one job. Don't reach across modules — use the interfaces they 
 
 Be kind. This project is for people learning under constraints. Treat everyone — especially beginners — with patience and respect. No gatekeeping. No elitism.
 
-If someone asks a question that seems basic to you, answer it. That person might be running llamdrop on their only device.
+If someone asks a question that seems basic, answer it. That person might be running llamdrop on their only device.
 
 ---
 
 ## License
 
-By contributing, you agree your contribution is licensed under GPL v3. This means your work — like the whole project — will always be free and open source. It cannot be used in a paid or closed-source product.
+By contributing, you agree your contribution is licensed under GPL v3 — free and open source forever.
