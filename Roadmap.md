@@ -1,76 +1,80 @@
-# Roadmap
-
-llamdrop develops in phases. Each phase has a focused goal.
+llamdrop develops in focused phases. Each version ships working features, not promises.
 
 ---
 
-## v0.3 — Current Release ✅
+## v0.3 — Done ✅
 
-**Goal: A fully working tool with smart model discovery**
-
-- [x] One-command install, no compilation
-- [x] Prebuilt `llama.cpp` binary download for Android (no source build required)
-- [x] Auto device detection — RAM, CPU, OS, storage
-- [x] Verified model catalog (`models.json`) with tier system
-- [x] Live HuggingFace model search with RAM estimation
-- [x] Resilient downloader — resume on connection drop, retry on failure
-- [x] Smart quantization selection (Q4 vs Q2 based on available RAM)
-- [x] Auto-tuned llama.cpp launcher
-- [x] Basic chat loop
-- [x] Multi-language UI (English + Hindi)
-- [x] Background catalog update checker
+- One-command install, no compilation
+- Prebuilt llama.cpp binary for Android
+- Auto device detection — RAM, CPU, OS, storage
+- Verified model catalog with tier system
+- Live HuggingFace search
+- Resilient downloader with resume and retry
+- Smart quantization selection
+- Session save and resume
+- Multi-language UI (English, Hindi, Spanish, Portuguese)
+- Background catalog update checker
 
 ---
 
-## v0.4 — Next
+## v0.4 — Done ✅
 
-**Goal: Stability, polish, and power-user features**
-
-- [ ] "My Downloaded Models" — scan and list locally saved model files
-- [ ] Session save and resume (persist conversations across launches)
-- [ ] Live RAM monitor bar during chat
-- [ ] Vulkan GPU acceleration flag for supported Mali/Adreno devices
-- [ ] Better plain-language error messages (no raw stack traces)
-- [ ] Storage check before download with a clear warning
+- Phone-wide GGUF scanner — finds existing models in Downloads, Documents, anywhere
+- Smart quantization re-check at download time (live RAM, not browser-time RAM)
+- Vulkan GPU acceleration — auto-detects Adreno, Mali, desktop Vulkan
+- Live RAM monitor during inference with auto context trimming
+- Animated thinking indicator
+- Session delete (type D2 to delete session 2)
+- 18 models in catalog across 3 tiers
 
 ---
 
-## v0.5 — Community Growth
+## v0.5 — Done ✅
 
-**Goal: Make llamdrop discoverable and community-driven**
+- `llamdrop update` — self-update from GitHub without reinstalling
+- `llamdrop doctor` — full install health check
+- Model benchmarking — ⚡ t/s score recorded and shown in browser
+- `llamdrop version` / `llamdrop help` CLI commands
+- Update and Doctor in main menu
+- CHANGELOG.md
 
-- [ ] Web-based model catalog viewer (GitHub Pages — browse without Termux)
-- [ ] Community device profile submission system
-- [ ] Multi-language UI expansion: Spanish, Arabic, Portuguese, Swahili
-- [ ] Automated model testing pipeline before catalog additions
-- [ ] GitHub Discussions community space
+---
+
+## v0.6 — Done ✅
+
+- Prompt format auto-detect — chatml, llama3, gemma, phi3 per model
+- Config file — `~/.llamdrop/config.json` for overriding any setting
+- ⚙️ Config in main menu
+- Chat export — `/export` saves conversation as markdown to Downloads
+- Battery monitoring — % drop per inference, low battery warning
+- Battery line in main menu header
+
+---
+
+## v0.6.1 — Done ✅ (bug fixes)
+
+- Fixed battery import errors on devices without sysfs battery path
+- Fixed config.json creation on first install in some environments
+- Fixed prompt format fallback for models missing the field
+- Fixed `/export` path detection across different Android configurations
+- Fixed updater.py to include all new v0.6 modules
+
+---
+
+## v0.7 — Next
+
+- Web-based model catalog on GitHub Pages — browse models before installing
+- Community device profile submissions to models.json
+- Automated model testing pipeline before catalog additions
+- Arabic UI language support
+- llamdrop server mode — run model on phone, access via browser on same WiFi
+- Confirmed devices list per model in models.json
 
 ---
 
 ## Future Ideas (Not Committed)
 
-These are directions being considered, not confirmed plans:
-
-- **Offline install package** — for users with limited or metered internet
-- **llamdrop server mode** — run the model on your phone, access it from a browser on the same WiFi network
-- **Multimodal model support** — image + text models, once small enough to run on constrained hardware
-- **Model update notifications** — alert when a newer version of a downloaded model is in the catalog
-
----
-
-## Known Risks and Mitigations
-
-| Risk | Status | Mitigation |
-|---|---|---|
-| GPU acceleration on Mali chips | Deferred to v0.4 | Mali Vulkan support in llama.cpp is unstable on ARM. v0.3 defaults to CPU-only (safe). Vulkan will be opt-in with a clear warning. |
-| `models.json` going stale | Active | URLs are version-pinned. Downloader checks for 404s before starting. Background updater pulls catalog changes automatically. |
-| Storage space on budget phones | v0.4 | Storage check before download will warn clearly. Not blocking in v0.3. |
-| llama.cpp build failures | Resolved in v0.3 | Switched to prebuilt binaries. No compilation required. |
-| Android OOM killer | Partial mitigation | Context trimming significantly reduces OOM kills but cannot eliminate them entirely. Very long sessions on 4GB phones may still hit limits. |
-| Windows Phone / iOS | Documented | Not supported. Linux terminal environment required. |
-
----
-
-## Contributing to the Roadmap
-
-If you have a feature request, open a GitHub Issue with the label `enhancement`. Describe the problem you're trying to solve, not just the feature — that helps prioritize things that matter to real users on real hardware.
+- Offline install package for limited internet users
+- Multimodal model support (image + text)
+- Model update notifications
+- Chat history search
