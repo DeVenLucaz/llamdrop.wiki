@@ -16,7 +16,7 @@ It reads your hardware automatically, finds AI models that will actually run on 
 |---|---|
 | 📦 [Installation](Installation) | Get llamdrop running in two commands |
 | 🚀 [Getting Started](Getting-Started) | First run walkthrough |
-| 🤖 [Model Catalog](Model-Catalog) | All supported models, tiers, and RAM requirements |
+| 🤖 [Model Catalog](Model-Catalog) | All 18 supported models, tiers, and RAM requirements |
 | 🔧 [How It Works](How-It-Works) | Architecture, modules, and design decisions |
 | 📱 [Device Compatibility](Device-Compatibility) | Confirmed working devices |
 | 🗺️ [Roadmap](Roadmap) | What's built, what's next |
@@ -27,21 +27,17 @@ It reads your hardware automatically, finds AI models that will actually run on 
 
 ## Who This Is For
 
-llamdrop is built for people who get left behind by every other AI tool:
-
 - **Android phone users** — runs in Termux, no PC needed
 - **Old laptop owners** — that 2012 machine collecting dust can run AI
 - **Raspberry Pi and SBC users** — Pi 4, Pi 5, Orange Pi, and more
 - **Students and learners** in regions where $20/month is not a small amount
 - **Anyone who has tried running local AI and given up** due to crashes, incompatibility, or confusion
 
-If you've ever seen a RAM spike kill your model, downloaded a 4GB file that turned out to be incompatible, or stared at a llama.cpp flag reference with no idea where to start — llamdrop was made for you.
-
 ---
 
 ## Current Version
 
-**v0.3.0** — Active development. See [Roadmap](Roadmap) for status.
+**v0.6.1** — Active development. See [Roadmap](Roadmap) for full status.
 
 Platform support: Android (Termux) · Linux · Raspberry Pi · WSL · Chromebook (Linux mode) · Any ARM64 or x86_64 Linux environment.
 
@@ -53,3 +49,4 @@ This project started because one developer spent hours trying to run local AI on
 
 llamdrop is the tool that should have existed already.
 
+Built by [@ypatole035-ai](https://github.com/ypatole035-ai) and contributors.
