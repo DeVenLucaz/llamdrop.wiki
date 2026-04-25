@@ -1,5 +1,3 @@
-# Installation
-
 llamdrop installs in a single command. No compilation. No configuration. No account needed.
 
 ---
@@ -7,19 +5,17 @@ llamdrop installs in a single command. No compilation. No configuration. No acco
 ## Requirements
 
 - Python 3.8 or later
-- A Linux terminal environment:
-  - **Android:** [Termux](https://f-droid.org/packages/com.termux/) (install from F-Droid, not the Play Store)
+- A Linux terminal:
+  - **Android:** [Termux](https://f-droid.org/packages/com.termux/) from F-Droid (not Play Store)
   - **Linux:** Any distro with bash
   - **Raspberry Pi:** Raspberry Pi OS or any ARM64 Linux
-  - **Windows:** Windows Subsystem for Linux (WSL2)
+  - **Windows:** WSL2
   - **Chromebook:** Linux mode (Crostini)
-- Internet connection for the initial install and model download
+- Internet connection for install and first model download
 
 ---
 
 ## Install
-
-### Android (Termux) / Linux / Raspberry Pi
 
 ```bash
 curl -sL https://raw.githubusercontent.com/ypatole035-ai/llamdrop/main/install.sh | bash
@@ -31,88 +27,49 @@ Then run:
 llamdrop
 ```
 
-That's it. The installer handles everything:
-
-- Installs Python and required packages if not present
-- Downloads a prebuilt `llama.cpp` binary for your architecture (no compilation needed)
-- Downloads the latest `models.json` model catalog
-- Creates the `~/llamdrop/` working directory
-- Adds `llamdrop` to your PATH
+The installer handles everything: Python packages, prebuilt llama.cpp binary, model catalog, working directory, PATH setup.
 
 ---
 
-## Termux-Specific Setup (Android)
-
-If you haven't used Termux before, do these steps first:
+## Termux-Specific Setup
 
 ```bash
-# Update package list
 pkg update -y
-
-# Install curl if not present
 pkg install curl -y
+termux-setup-storage  # grants storage access for phone-wide GGUF scanning
 ```
 
-Then run the install command above.
-
-> **Important:** Install Termux from [F-Droid](https://f-droid.org/packages/com.termux/), not the Google Play Store. The Play Store version is outdated and may not work.
+> Install Termux from [F-Droid](https://f-droid.org/packages/com.termux/), not the Play Store — the Play Store version is outdated.
 
 ---
 
-## Manual Install (If curl fails)
-
-1. Clone or download the repository:
+## CLI Commands
 
 ```bash
-git clone https://github.com/ypatole035-ai/llamdrop.git
-cd llamdrop
-```
-
-2. Install the Python dependency:
-
-```bash
-pip install rich
-```
-
-3. Run directly:
-
-```bash
-python3 llamdrop.py
+llamdrop          # Open interactive menu
+llamdrop update   # Update to latest version from GitHub
+llamdrop doctor   # Check your install for issues
+llamdrop version  # Show current version
+llamdrop help     # Show available commands
 ```
 
 ---
 
-## After Install
-
-Once installed, run `llamdrop` from any terminal session. On your first run, it will:
-
-1. Scan your hardware (takes about 2 seconds)
-2. Show you what your device can run
-3. Open the model browser automatically
-
-See [Getting Started](Getting-Started) for the full first-run walkthrough.
-
----
-
-## Updating llamdrop
-
-llamdrop checks for catalog updates automatically in the background when you launch it. If a new version of llamdrop itself is available, you'll see a notice at the top of the home screen.
-
-To update manually:
+## Updating
 
 ```bash
-curl -sL https://raw.githubusercontent.com/ypatole035-ai/llamdrop/main/install.sh | bash
+llamdrop update
 ```
 
-Running the install command again will update to the latest version without removing your downloaded models.
+Shows what changed, asks for confirmation, pulls all code files. Your downloaded models, sessions, and config are never touched.
 
 ---
 
 ## Uninstall
 
 ```bash
-rm -rf ~/llamdrop
-# Remove the PATH entry from your shell config (~/.bashrc or ~/.zshrc)
+rm -rf ~/.llamdrop
+rm -f $PREFIX/bin/llamdrop    # Termux
+# or
+rm -f ~/.local/bin/llamdrop   # Linux
 ```
-
-Your downloaded model files are stored in `~/llamdrop/models/`. Remove that folder to free up storage.
