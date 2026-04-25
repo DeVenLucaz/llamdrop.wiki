@@ -1,6 +1,4 @@
-# Device Compatibility
-
-Community-tested devices. If you've run llamdrop on your device, open a PR to add it here. Every entry directly helps someone with the same hardware know it will work before they try.
+Community-tested devices. If you've run llamdrop on your device, open a PR to add it here.
 
 ---
 
@@ -13,8 +11,8 @@ Community-tested devices. If you've run llamdrop on your device, open a PR to ad
 | RAM | Total device RAM |
 | Platform | How llamdrop was run |
 | Max Stable Model | Largest model confirmed to run without crashing |
-| Vulkan GPU | Whether GPU acceleration worked (N/A until v0.4) |
-| Notes | Anything specific to know about this device |
+| Vulkan | Whether GPU acceleration worked |
+| Notes | Anything specific to this device |
 
 ---
 
@@ -22,7 +20,7 @@ Community-tested devices. If you've run llamdrop on your device, open a PR to ad
 
 | Device | Chipset | RAM | Platform | Max Stable Model | Vulkan | Notes |
 |---|---|---|---|---|---|---|
-| Oppo F19 Pro+ 5G | Dimensity 800U | 8 GB | Android / Termux | Qwen2.5-1.5B Q4_K_M | ❓ | Original llamdrop test device |
+| Oppo F19 Pro+ 5G | MediaTek Dimensity 720 | 8GB | Android / Termux | Qwen2.5-1.5B Q4_K_M | ✅ Mali (ARM) | Original llamdrop dev device. Mali GPU detected. 71 t/s on SmolLM2 135M. |
 
 ---
 
@@ -30,7 +28,7 @@ Community-tested devices. If you've run llamdrop on your device, open a PR to ad
 
 | Device | Chipset | RAM | Platform | Reported By |
 |---|---|---|---|---|
-| Samsung Galaxy S25 | Snapdragon 8 Elite | 12 GB | Android / Termux | Community |
+| Samsung Galaxy S25 | Snapdragon 8 Elite | 12GB | Android / Termux | Community |
 
 ---
 
@@ -43,41 +41,52 @@ Community-tested devices. If you've run llamdrop on your device, open a PR to ad
 | Raspberry Pi 4 / 5 | ✅ Fully supported | ARM64 | |
 | Windows PC via WSL2 | ✅ Should work | x86_64 | Via Windows Subsystem for Linux |
 | Chromebook (Linux mode) | 🔄 Should work | ARM64 or x86_64 | |
-| Orange Pi / other SBCs | 🔄 Should work | ARM64 | Any ARM64 Linux environment |
+| Orange Pi / other SBCs | 🔄 Should work | ARM64 | Any ARM64 Linux |
 | iOS | ❌ Not supported | — | No proper terminal environment |
 
 ---
 
-## Device Categories We Need Testers For
+## Vulkan GPU Acceleration
 
-We need community reports for all of these. If you have one of these devices, run llamdrop and open a PR.
+llamdrop auto-detects GPU support at launch. Supported GPUs:
 
-**Android phones — Budget (4–6 GB RAM)**
-- Helio G series devices (Redmi Note, Narzo, Poco M series)
-- Snapdragon 6xx devices (Galaxy A series, Moto G series)
+| GPU Type | Devices | Status |
+|---|---|---|
+| Adreno (Qualcomm) | Snapdragon phones | ✅ Detected via `/dev/kgsl-3d0` |
+| Mali (ARM) | MediaTek, some Samsung | ✅ Detected via `/dev/mali0` |
+| Desktop Vulkan | Linux laptops/desktops | ✅ Detected via vulkaninfo / ICD loader |
 
-**Android phones — Mid-range (8 GB RAM)**
+GPU layers are offloaded conservatively based on available RAM:
+- 4GB+ free → 20 layers
+- 2.5GB+ free → 10 layers
+- 2GB+ free → 5 layers
+- Under 2GB → CPU only
+
+---
+
+## Devices We Need Testers For
+
+**Android phones — Budget (4–6GB RAM)**
+- Helio G series (Redmi Note, Narzo, Poco M series)
+- Snapdragon 6xx (Galaxy A series, Moto G series)
+
+**Android phones — Mid-range (8GB RAM)**
 - Dimensity 8xx devices
 - Snapdragon 7xx devices
 
-**Android phones — Flagship (12 GB+ RAM)**
+**Android phones — Flagship (12GB+ RAM)**
 - Snapdragon 8 Gen series
 - Dimensity 9xxx series
 
-**Linux laptops and desktops**
-- Old Intel laptops (4–8 GB RAM, pre-2015)
-- AMD budget laptops
-- ARM laptops (Pinebook Pro, etc.)
-
 **Single Board Computers**
-- Raspberry Pi 4 (4 GB and 8 GB versions)
+- Raspberry Pi 4 (4GB and 8GB)
 - Raspberry Pi 5
 - Orange Pi 5
 - Rock Pi
 
 **Other**
 - Chromebook (Linux mode)
-- Old Mac (Intel, pre-2019)
+- Old Intel Mac (pre-2019)
 - Windows PC via WSL2
 
 ---
@@ -85,17 +94,13 @@ We need community reports for all of these. If you have one of these devices, ru
 ## Add Your Device
 
 1. Run llamdrop successfully on your device
-2. Note the largest model that runs without crashing
-3. Open a Pull Request editing `docs/DEVICES.md`
+2. Run `llamdrop doctor` and note all the green checks
+3. Note the largest model that runs without crashing and its t/s speed
+4. Open a Pull Request editing `docs/DEVICES.md`
 
-Use this template:
-
+Template:
 ```
-| Device Name | Chipset | X GB | Android/Termux or Linux | Model Name + Quant | ✅/❌/❓ | Any notes |
+| Device Name | Chipset | X GB | Android/Termux or Linux | Model + Quant | ✅/❌/❓ | Notes |
 ```
-
-Questions about what to put? See [Contributing](Contributing).
-
----
 
 *This list is 100% community-maintained. The more devices here, the more people llamdrop can confidently help.*
