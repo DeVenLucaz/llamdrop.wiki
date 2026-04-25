@@ -1,5 +1,3 @@
-# How It Works
-
 This page covers llamdrop's internal architecture, modules, and key design decisions.
 
 ---
