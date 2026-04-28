@@ -20,7 +20,7 @@ Community-tested devices. If you've run llamdrop on your device, open a PR to ad
 
 | Device | Chipset | RAM | Platform | Max Stable Model | Vulkan | Notes |
 |---|---|---|---|---|---|---|
-| Oppo F19 Pro+ 5G | MediaTek Dimensity 720 | 8GB | Android / Termux | Qwen2.5-1.5B Q4_K_M | ✅ Mali (ARM) | Original llamdrop dev device. Mali GPU detected. 71 t/s on SmolLM2 135M. |
+| Oppo F19 Pro+ 5G | Dimensity 800U | 8GB | Android / Termux | Qwen2.5-1.5B Q4 | ❓ | Original llamdrop dev device |
 
 ---
 
@@ -36,10 +36,13 @@ Community-tested devices. If you've run llamdrop on your device, open a PR to ad
 
 | Platform | Status | Architecture | Notes |
 |---|---|---|---|
-| Android via Termux | 🎯 Primary test platform | ARM64 | Built and tested here first |
-| Linux laptop / desktop | ✅ Fully supported | x86_64 or ARM64 | Any distro |
+| Android via Termux | 🎯 Primary test platform | ARM64 | Built and tested here first. GPU intentionally CPU-only (Android GPU slower than CPU for inference). |
+| Linux laptop / desktop | ✅ Fully supported | x86_64 or ARM64 | Any distro. Vulkan/CUDA/ROCm auto-detected. |
 | Raspberry Pi 4 / 5 | ✅ Fully supported | ARM64 | |
-| Windows PC via WSL2 | ✅ Should work | x86_64 | Via Windows Subsystem for Linux |
+| macOS (Apple Silicon) | ✅ Fully supported | ARM64 | Ollama backend with Metal acceleration. Install Ollama first. |
+| macOS (Intel) | ✅ Fully supported | x86_64 | CPU backend |
+| Windows (native) | ✅ Fully supported | x86_64 | PowerShell installer (`install.ps1`). CUDA/Vulkan auto-detected. No WSL needed. |
+| Windows via WSL2 | ✅ Supported | x86_64 | Via Windows Subsystem for Linux |
 | Chromebook (Linux mode) | 🔄 Should work | ARM64 or x86_64 | |
 | Orange Pi / other SBCs | 🔄 Should work | ARM64 | Any ARM64 Linux |
 | iOS | ❌ Not supported | — | No proper terminal environment |
@@ -48,19 +51,42 @@ Community-tested devices. If you've run llamdrop on your device, open a PR to ad
 
 ## Vulkan GPU Acceleration
 
-llamdrop auto-detects GPU support at launch. Supported GPUs:
+llamdrop auto-detects GPU support at launch. The decision is shown in the Device Profile on first launch and in the Device Info screen.
 
 | GPU Type | Devices | Status |
 |---|---|---|
-| Adreno (Qualcomm) | Snapdragon phones | ✅ Detected via `/dev/kgsl-3d0` |
-| Mali (ARM) | MediaTek, some Samsung | ✅ Detected via `/dev/mali0` |
-| Desktop Vulkan | Linux laptops/desktops | ✅ Detected via vulkaninfo / ICD loader |
+| Adreno (Qualcomm) | Snapdragon phones | ⚠️ Detected but disabled on Android — driver present, hardware not usable for AI inference |
+| Mali (ARM) | MediaTek, some Samsung | ⚠️ Detected but disabled on Android — slower than CPU for inference |
+| Desktop Vulkan | Linux laptops/desktops with AMD or Intel | ✅ Active |
+| CUDA | NVIDIA desktop/laptop GPUs | ✅ Active — auto-selected at install time |
+| ROCm | AMD desktop GPUs (Linux) | ✅ Active — auto-selected at install time |
+| Metal | Apple Silicon (via Ollama) | ✅ Active — all GPU layers offloaded |
 
-GPU layers are offloaded conservatively based on available RAM:
+> **Why is Android GPU disabled?** Android Vulkan drivers for Mali and Adreno are designed for graphics, not general compute. Running AI inference through them is typically slower than CPU and can cause crashes. llamdrop makes this decision automatically — you don't need to configure anything.
+
+GPU layers are offloaded conservatively on desktop Vulkan based on available RAM:
 - 4GB+ free → 20 layers
 - 2.5GB+ free → 10 layers
 - 2GB+ free → 5 layers
 - Under 2GB → CPU only
+
+IQ quants (IQ2/IQ3/IQ4) always run CPU-only regardless of GPU availability — they are incompatible with the Vulkan compute path.
+
+---
+
+## Device Tiers and What They Mean
+
+llamdrop classifies every device into one of 7 tiers at launch. Your tier determines which models appear in the browser.
+
+| Tier | Available RAM | Typical devices |
+|---|---|---|
+| Micro | < 1 GB | Very old phones, minimal Linux |
+| Low | 1 – 3 GB | Budget Android phones, Raspberry Pi 4 (4GB) |
+| Low-Mid | 3 – 6 GB | Mid-range phones, older laptops |
+| Mid | 6 – 12 GB | Modern phones, mainstream laptops |
+| High | 12 – 24 GB | Flagship phones, gaming laptops |
+| Desktop | 24 GB+ | Workstations, high-RAM PCs |
+| Workstation | 64 GB+ | Server-grade hardware |
 
 ---
 
@@ -84,10 +110,16 @@ GPU layers are offloaded conservatively based on available RAM:
 - Orange Pi 5
 - Rock Pi
 
+**Desktop / Laptop**
+- Old Intel laptops (4–8GB RAM)
+- AMD budget laptops
+- NVIDIA GPU desktops (CUDA path)
+- AMD GPU desktops (ROCm path)
+
 **Other**
 - Chromebook (Linux mode)
 - Old Intel Mac (pre-2019)
-- Windows PC via WSL2
+- Windows PC (native PowerShell installer)
 
 ---
 
