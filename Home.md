@@ -2,9 +2,9 @@
 
 > **Run AI on any device. No PC. No subscription. No struggle.**
 
-llamdrop is a free, open-source terminal tool that lets anyone run a local AI model on their existing hardware — an Android phone, an old laptop, a Raspberry Pi, a budget PC — without needing a powerful machine, a cloud subscription, or technical expertise.
+llamdrop is a free, open-source terminal tool that lets anyone run a local AI model on their existing hardware — an Android phone, an old laptop, a Raspberry Pi, a budget PC, a Mac, even a Windows machine — without needing a powerful machine, a cloud subscription, or technical expertise.
 
-It reads your hardware automatically, finds AI models that will actually run on your specs, downloads the right quantization for your RAM, and launches it. You don't need to know what "quantization" means.
+It reads your hardware automatically, detects your exact chip, RAM, GPU, and platform, finds AI models that will actually run on your specs, downloads the right quantization for your RAM, and launches it. You don't need to know what "quantization" means.
 
 **llamdrop is GPL v3 licensed. It cannot be sold. Ever.**
 
@@ -16,7 +16,7 @@ It reads your hardware automatically, finds AI models that will actually run on 
 |---|---|
 | 📦 [Installation](Installation) | Get llamdrop running in two commands |
 | 🚀 [Getting Started](Getting-Started) | First run walkthrough |
-| 🤖 [Model Catalog](Model-Catalog) | All 18 supported models, tiers, and RAM requirements |
+| 🤖 [Model Catalog](Model-Catalog) | 41 models across 6 tiers with RAM requirements |
 | 🔧 [How It Works](How-It-Works) | Architecture, modules, and design decisions |
 | 📱 [Device Compatibility](Device-Compatibility) | Confirmed working devices |
 | 🗺️ [Roadmap](Roadmap) | What's built, what's next |
@@ -30,6 +30,8 @@ It reads your hardware automatically, finds AI models that will actually run on 
 - **Android phone users** — runs in Termux, no PC needed
 - **Old laptop owners** — that 2012 machine collecting dust can run AI
 - **Raspberry Pi and SBC users** — Pi 4, Pi 5, Orange Pi, and more
+- **macOS users** — Apple Silicon detected, Ollama backend auto-configured
+- **Windows users** — native PowerShell installer, no WSL required
 - **Students and learners** in regions where $20/month is not a small amount
 - **Anyone who has tried running local AI and given up** due to crashes, incompatibility, or confusion
 
@@ -37,9 +39,9 @@ It reads your hardware automatically, finds AI models that will actually run on 
 
 ## Current Version
 
-**v0.6.1** — Active development. See [Roadmap](Roadmap) for full status.
+**v0.9.1** — Active development. See [Roadmap](Roadmap) for full status.
 
-Platform support: Android (Termux) · Linux · Raspberry Pi · WSL · Chromebook (Linux mode) · Any ARM64 or x86_64 Linux environment.
+Platform support: Android (Termux) · Linux · Raspberry Pi · macOS (Apple Silicon & Intel) · Windows (native) · WSL · Chromebook (Linux mode) · Any ARM64 or x86_64 Linux environment.
 
 ---
 
