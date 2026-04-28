@@ -4,7 +4,7 @@
 
 llamdrop is a free, open-source terminal tool that lets anyone run a local AI model on their existing hardware — an Android phone, an old laptop, a Raspberry Pi, a budget PC, a Mac, even a Windows machine — without needing a powerful machine, a cloud subscription, or technical expertise.
 
-It reads your hardware automatically, detects your exact chip, RAM, GPU, and platform, finds AI models that will actually run on your specs, downloads the right quantization for your RAM, and launches it. You don't need to know what "quantization" means.
+It scans your hardware automatically — reads your exact chip (translating codes like MT6853V into "Dimensity 800U"), total and available RAM, CPU core layout, instruction set flags, GPU vendor, and storage free — then makes every decision for you: which inference backend to install (llama.cpp CPU, CUDA for NVIDIA, ROCm for AMD, Vulkan for Intel/AMD desktop, or Ollama with Metal for Apple Silicon), which thread count to use based on your big cores only (skipping the slow little cores on phone chips), how large a context window your RAM can safely hold, whether to enable flash attention and memory locking, and which model quantization will actually fit in your available RAM right now. You don't need to know what any of that means.
 
 **llamdrop is GPL v3 licensed. It cannot be sold. Ever.**
 
