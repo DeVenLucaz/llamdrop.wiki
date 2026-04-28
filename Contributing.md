@@ -21,10 +21,11 @@ If you successfully ran a model:
 
 Before submitting, confirm:
 - [ ] GGUF format, downloadable from HuggingFace without login
-- [ ] License allows free use — check the model's license page
+- [ ] `"license_allows_free_use": true` — check the model's license page
 - [ ] You tested it on a device with ≤8GB RAM
 - [ ] `min_ram_gb` values come from real observation, not estimated from file size
 - [ ] `prompt_format` is set correctly (`chatml`, `llama3`, `gemma`, or `phi3`)
+- [ ] `min_device_level` and `max_device_level` are set correctly
 - [ ] `"verified": true` only if you tested it yourself
 
 Required fields in models.json:
@@ -33,11 +34,14 @@ Required fields in models.json:
   "id": "model-id",
   "name": "Display Name",
   "tier": 2,
+  "min_device_level": "low",
+  "max_device_level": "desktop",
   "hf_repo": "org/repo-GGUF",
   "prompt_format": "chatml",
   "best_for": "what it's good at",
   "languages": ["english"],
   "license": "Apache 2.0",
+  "license_allows_free_use": true,
   "verified": true,
   "note": "Optional notes about this model",
   "variants": {
@@ -52,7 +56,7 @@ Required fields in models.json:
 
 ### 🌐 Translate the UI
 
-All UI strings are in `modules/i18n.py`. Currently supported: English, Hindi, Spanish, Portuguese. If you can translate to Arabic, Swahili, Bengali, or any other language — open an Issue and we'll set it up.
+All UI strings are in `modules/i18n.py`. Currently supported: English, Hindi, Spanish, Portuguese, Arabic. If you can translate to Swahili, Bengali, French, or any other language — open an Issue and we'll set it up. If a translation is incomplete, llamdrop now reports which phrases are missing.
 
 ### 📝 Write a device guide
 
@@ -65,7 +69,7 @@ Open a GitHub Issue and include:
 - Output of `llamdrop doctor`
 - Exact error message
 - Which model you were running
-- OS (Android/Termux, Linux, Raspberry Pi OS, WSL)
+- OS (Android/Termux, Linux, macOS, Windows, Raspberry Pi OS, WSL)
 
 ### ⭐ Star the repo
 
@@ -89,26 +93,29 @@ Each module has one job. Don't reach across modules.
 
 | Module | Its job | Do not add |
 |---|---|---|
-| `device.py` | Hardware detection | UI, download logic |
+| `specs.py` | DeviceProfile, tier, backend, shared RAM read | UI, download logic |
+| `device.py` | Hardware detection bridge | UI, download logic |
 | `browser.py` | Model selection UI | Download triggering |
 | `downloader.py` | Download and verify | Launch logic |
 | `launcher.py` | Build llama.cpp command | Chat loop |
 | `chat.py` | Chat loop, context trim | Model selection |
-| `config.py` | Read/write config.json | Hardware detection |
+| `config.py` | Read/write config.json (hot-reload) | Hardware detection |
 | `battery.py` | Battery reading | Any UI |
-| `benchmarks.py` | Store/read t/s scores | Any UI |
-| `doctor.py` | Health checks | Chat logic |
+| `benchmarks.py` | Store/read t/s scores (rolling avg) | Any UI |
+| `doctor.py` | Health checks + Ollama check | Chat logic |
 | `updater.py` | Pull updates from GitHub | Any UI |
 | `hf_search.py` | HuggingFace API queries | Catalog reads |
 | `ram_monitor.py` | RAM reading | Any UI |
 | `i18n.py` | Translation strings | Any logic |
+| `filecontext.py` | File attachment for chat | Any UI |
+| `backends/ollama.py` | Ollama HTTP API calls | Any UI |
 
 ### Adding a New Module
 
 If you add a new module:
 1. Add it to the `for module in ...` list in `install.sh`
 2. Add it to `UPDATE_FILES` in `modules/updater.py`
-3. Add a graceful ImportError fallback in any file that imports it
+3. Add a graceful `ImportError` fallback in any file that imports it
 
 ### Pull Request Process
 
