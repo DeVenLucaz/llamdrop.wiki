@@ -1,7 +1,7 @@
 ### 🦙 LLAMdrop Wiki
 * [[Home]]
-* [[Getting Started]]
 * [[Installation]]
+* [[Getting Started]]
 
 ### 📂 Resource Center
 * [[Model Catalog]]
