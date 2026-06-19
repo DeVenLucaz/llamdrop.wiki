@@ -23,8 +23,7 @@ llamdrop shows **only models your device can actually run**, based on your devic
 | Low | 1 – 3 GB | Budget Android phones, Raspberry Pi 4 (4GB) |
 | Low-Mid | 3 – 6 GB | Mid-range phones, older laptops |
 | Mid | 6 – 12 GB | Modern phones, mainstream laptops |
-| High | 12 – 24 GB | Flagship phones, gaming laptops |
-| Desktop | 24 GB+ | Workstations, high-RAM PCs |
+| High | 12 – 16 GB+ | Flagship phones, gaming laptops |
 
 ---
 
@@ -38,7 +37,7 @@ llamdrop shows **only models your device can actually run**, based on your devic
 | TinyLlama 1.1B | 1.1B | 1.2GB | Lightweight chat, fast replies |
 | Gemma 3 1B | 1B | 1.2GB | General chat |
 | SmolLM2 1.7B | 1.7B | 1.8GB | Chat, summarization — HuggingFace's best small model |
-| Qwen3 1.7B | 1.7B | 1.8GB | Reasoning, general chat |
+| Qwen3 0.6B | 600M | 1.1GB | Fast reasoning on budget hardware |
 
 **Recommended for Micro:** Qwen2.5 0.5B or SmolLM2 1.7B
 
@@ -52,12 +51,9 @@ llamdrop shows **only models your device can actually run**, based on your devic
 | Qwen2.5 Coder 1.5B | 1.5B | 2.0GB | Code generation, debugging |
 | Llama 3.2 1B | 1B | 1.6GB | Fast general chat |
 | DeepSeek R1 Distill 1.5B | 1.5B | 2.0GB | Step-by-step reasoning, math |
-| Gemma 2 2B | 2B | 3.0GB | General chat, reasoning |
-| Phi-4 Mini | 3.8B | 3.5GB | Coding, reasoning, math |
-| Qwen3 4B | 4B | 3.0GB | Multilingual, reasoning |
 | SmolLM3 3B | 3B | 2.8GB | General chat |
 
-**Recommended for Low:** Qwen2.5 1.5B Q4_K_M for most phones. Qwen3 4B if RAM allows.
+**Recommended for Low:** Qwen2.5 1.5B Q4_K_M for most phones.
 
 ---
 
@@ -68,7 +64,6 @@ llamdrop shows **only models your device can actually run**, based on your devic
 | Llama 3.2 3B | 3B | 4.0GB | General chat, reasoning |
 | Qwen2.5 3B | 3B | 4.0GB | Multilingual, general chat |
 | Qwen2.5 Coder 3B | 3B | 4.0GB | Code generation, review |
-| Phi-3.5 Mini 3.8B | 3.8B | 4.5GB | Complex reasoning, coding |
 | DeepSeek R1 7B Q2 | 7B | 5.0GB | Advanced reasoning, problem solving |
 | Mistral 7B v0.3 | 7B | 5.5GB | Best overall quality in this tier |
 | Llama 3.1 8B | 8B | 5.5GB | General chat, long context |
@@ -83,13 +78,12 @@ llamdrop shows **only models your device can actually run**, based on your devic
 |---|---|---|---|
 | Gemma 3 12B | 12B | 8.0GB | Reasoning, general quality |
 | Qwen3 8B | 8B | 6.5GB | Multilingual, strong reasoning |
-| Phi-4 14B | 14B | 10.0GB | Coding, technical tasks |
 | DeepSeek R1 14B | 14B | 10.0GB | Advanced reasoning, math |
 | Mistral NeMo 12B | 12B | 8.5GB | Long context, general quality |
 
 ---
 
-## High Tier (12–24GB available)
+## High Tier (12–16GB+ available)
 
 | Model | Params | Min RAM | Best For |
 |---|---|---|---|
@@ -97,16 +91,6 @@ llamdrop shows **only models your device can actually run**, based on your devic
 | Qwen3 32B | 32B | 22.0GB | Multilingual, reasoning |
 | DeepSeek R1 32B | 32B | 22.0GB | Advanced reasoning |
 | Qwen2.5 Coder 32B | 32B | 22.0GB | Code generation at scale |
-
----
-
-## Desktop Tier (24GB+ available)
-
-| Model | Params | Min RAM | Best For |
-|---|---|---|---|
-| Llama 3.3 70B | 70B | 40.0GB | Top-tier general quality |
-| Qwen2.5 72B | 72B | 44.0GB | Multilingual at maximum quality |
-| DeepSeek R1 70B | 70B | 40.0GB | Advanced reasoning, research |
 
 ---
 
@@ -118,7 +102,7 @@ llamdrop shows **only models your device can actually run**, based on your devic
 | Qwen2.5 3B / 7B | Strong multilingual | Low-Mid |
 | Qwen3 series | Strong multilingual | All |
 
-Arabic UI language is also supported natively (in addition to English, Hindi, Spanish, Portuguese).
+Arabic, Hindi, Spanish, and Portuguese UI languages are also supported natively.
 
 ---
 
@@ -153,7 +137,7 @@ llamdrop picks the right level for your device automatically based on live RAM a
 
 ## Layer 2 — Live HuggingFace Search
 
-Select **Search HuggingFace** from the menu to search any GGUF model. llamdrop estimates RAM from file size and quantization. Results are clearly marked **unverified** — use this for models not in the catalog.
+Select **Search HuggingFace** from the menu to search any GGUF model. llamdrop estimates RAM from file size and quantization. Results are clearly marked **unverified** — use this for models not in the catalog. You can also paste direct HuggingFace file URLs (e.g. `https://huggingface.co/.../file.gguf`) to bypass searching entirely.
 
 ---
 
@@ -167,7 +151,7 @@ Open a Pull Request editing `models.json`. Each entry needs:
   "name": "Display Name",
   "tier": 2,
   "min_device_level": "low",
-  "max_device_level": "desktop",
+  "max_device_level": "high",
   "hf_repo": "org/repo-name-GGUF",
   "prompt_format": "chatml",
   "best_for": "what it's good at",

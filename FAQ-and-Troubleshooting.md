@@ -49,6 +49,9 @@ Delete models you're not using to free space.
 
 ## Chat
 
+### Broken Output / Banner with Uncensored Models
+llamdrop uses the tokenizers bundled directly with models when downloaded so we don't have to manually update templates. However, if you use an **uncensored or custom community model**, many of them lack proper `tokenizer_config.json` metadata. When this happens, the prompt formatting breaks and you may see the `llama.cpp` banner bleed into chat. **This is an upstream issue with the model, not a bug in llamdrop.** Stick to the verified catalog if you want guaranteed stability.
+
 ### Model loads but crashes immediately
 Almost always out-of-memory. Try:
 1. Close all other apps before launching
@@ -86,14 +89,14 @@ ls ~/storage/shared/Download/llamdrop-chat-*.md
 ### `llamdrop update` shows "Already up to date" but I want to force re-pull
 Pull a specific file manually:
 ```bash
-curl -sL https://raw.githubusercontent.com/ypatole035-ai/llamdrop/main/modules/chat.py \
+curl -sL https://raw.githubusercontent.com/DeVenLucaz/llamdrop/main/modules/chat.py \
   -o ~/.llamdrop/modules/chat.py
 ```
 
 ### Update downloaded files but new modules are missing
 This happens when updating from an older version that didn't know about new modules. Pull the updater first, then update again:
 ```bash
-curl -sL https://raw.githubusercontent.com/ypatole035-ai/llamdrop/main/modules/updater.py \
+curl -sL https://raw.githubusercontent.com/DeVenLucaz/llamdrop/main/modules/updater.py \
   -o ~/.llamdrop/modules/updater.py
 llamdrop update
 ```
@@ -141,7 +144,7 @@ If battery is below 15% (configurable in config.json), llamdrop warns you before
 
 ## Still Stuck?
 
-Open a [GitHub Issue](https://github.com/ypatole035-ai/llamdrop/issues) with:
+Open a [GitHub Issue](https://github.com/DeVenLucaz/llamdrop/issues) with:
 - Device name and chipset
 - Output of `llamdrop doctor`
 - Exact error message

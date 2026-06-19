@@ -35,7 +35,7 @@ Required fields in models.json:
   "name": "Display Name",
   "tier": 2,
   "min_device_level": "low",
-  "max_device_level": "desktop",
+  "max_device_level": "high",
   "hf_repo": "org/repo-GGUF",
   "prompt_format": "chatml",
   "best_for": "what it's good at",
@@ -69,7 +69,7 @@ Open a GitHub Issue and include:
 - Output of `llamdrop doctor`
 - Exact error message
 - Which model you were running
-- OS (Android/Termux, Linux, macOS, Windows, Raspberry Pi OS, WSL)
+- OS (Android/Termux, Linux, Raspberry Pi OS)
 
 ### ⭐ Star the repo
 

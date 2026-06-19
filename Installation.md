@@ -9,8 +9,6 @@ llamdrop installs in a single command. No compilation. No configuration. No acco
   - **Android:** [Termux](https://f-droid.org/packages/com.termux/) from F-Droid (not Play Store)
   - **Linux:** Any distro with bash
   - **Raspberry Pi:** Raspberry Pi OS or any ARM64 Linux
-  - **macOS:** Terminal (Apple Silicon or Intel)
-  - **Windows:** PowerShell (run as Administrator) — no WSL required
   - **Chromebook:** Linux mode (Crostini)
 - Internet connection for install and first model download
 
@@ -18,16 +16,10 @@ llamdrop installs in a single command. No compilation. No configuration. No acco
 
 ## Install
 
-**Android (Termux) / Linux / Raspberry Pi / macOS:**
+**Android (Termux) / Linux / Raspberry Pi:**
 
 ```bash
-curl -sL https://raw.githubusercontent.com/ypatole035-ai/llamdrop/main/install.sh | bash
-```
-
-**Windows (PowerShell — run as Administrator):**
-
-```powershell
-irm https://raw.githubusercontent.com/ypatole035-ai/llamdrop/main/install.ps1 | iex
+curl -sL https://raw.githubusercontent.com/DeVenLucaz/llamdrop/main/install.sh | bash
 ```
 
 Then run:
@@ -36,7 +28,7 @@ Then run:
 llamdrop
 ```
 
-The installer handles everything: Python packages, the correct llama.cpp binary for your platform and GPU, model catalog, working directory, and PATH setup. On Windows the PowerShell installer auto-detects your GPU (CUDA / Vulkan / CPU) and downloads the matching binary.
+The installer handles everything: Python packages, the correct llama.cpp binary for your platform and GPU, model catalog, working directory, and PATH setup.
 
 ---
 
@@ -70,7 +62,7 @@ llamdrop help     # Show available commands
 llamdrop update
 ```
 
-Shows what changed, asks for confirmation, pulls all code files. Your downloaded models, sessions, and config are never touched.
+Shows what changed, asks for confirmation, pulls all code files. Your downloaded models, sessions, and config are never touched. You can also independently update the inference engine from the main menu using `[Update Engine]`.
 
 ---
 
@@ -80,7 +72,5 @@ Shows what changed, asks for confirmation, pulls all code files. Your downloaded
 rm -rf ~/.llamdrop
 rm -f $PREFIX/bin/llamdrop    # Termux
 # or
-rm -f ~/.local/bin/llamdrop   # Linux / macOS
+rm -f ~/.local/bin/llamdrop   # Linux
 ```
-
-On Windows, delete the `llamdrop` folder from wherever the installer placed it and remove it from your PATH.

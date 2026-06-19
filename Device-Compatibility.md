@@ -39,13 +39,11 @@ Community-tested devices. If you've run llamdrop on your device, open a PR to ad
 | Android via Termux | 🎯 Primary test platform | ARM64 | Built and tested here first. GPU intentionally CPU-only (Android GPU slower than CPU for inference). |
 | Linux laptop / desktop | ✅ Fully supported | x86_64 or ARM64 | Any distro. Vulkan/CUDA/ROCm auto-detected. |
 | Raspberry Pi 4 / 5 | ✅ Fully supported | ARM64 | |
-| macOS (Apple Silicon) | ✅ Fully supported | ARM64 | Ollama backend with Metal acceleration. Install Ollama first. |
-| macOS (Intel) | ✅ Fully supported | x86_64 | CPU backend |
-| Windows (native) | ✅ Fully supported | x86_64 | PowerShell installer (`install.ps1`). CUDA/Vulkan auto-detected. No WSL needed. |
-| Windows via WSL2 | ✅ Supported | x86_64 | Via Windows Subsystem for Linux |
 | Chromebook (Linux mode) | 🔄 Should work | ARM64 or x86_64 | |
 | Orange Pi / other SBCs | 🔄 Should work | ARM64 | Any ARM64 Linux |
 | iOS | ❌ Not supported | — | No proper terminal environment |
+| macOS | ❌ Dropped in v0.10.0 | — | Desktop/Workstation scope removed |
+| Windows | ❌ Dropped in v0.10.0 | — | Desktop/Workstation scope removed |
 
 ---
 
@@ -60,9 +58,8 @@ llamdrop auto-detects GPU support at launch. The decision is shown in the Device
 | Desktop Vulkan | Linux laptops/desktops with AMD or Intel | ✅ Active |
 | CUDA | NVIDIA desktop/laptop GPUs | ✅ Active — auto-selected at install time |
 | ROCm | AMD desktop GPUs (Linux) | ✅ Active — auto-selected at install time |
-| Metal | Apple Silicon (via Ollama) | ✅ Active — all GPU layers offloaded |
 
-> **Why is Android GPU disabled?** Android Vulkan drivers for Mali and Adreno are designed for graphics, not general compute. Running AI inference through them is typically slower than CPU and can cause crashes. llamdrop makes this decision automatically — you don't need to configure anything.
+> **Why is Android GPU disabled?** Android Vulkan drivers for Mali and Adreno are designed for graphics, not general compute. Running AI inference through them is typically slower than CPU and can cause crashes. llamdrop makes this decision automatically.
 
 GPU layers are offloaded conservatively on desktop Vulkan based on available RAM:
 - 4GB+ free → 20 layers
@@ -76,7 +73,7 @@ IQ quants (IQ2/IQ3/IQ4) always run CPU-only regardless of GPU availability — t
 
 ## Device Tiers and What They Mean
 
-llamdrop classifies every device into one of 7 tiers at launch. Your tier determines which models appear in the browser.
+llamdrop classifies every device into one of 5 tiers at launch. Your tier determines which models appear in the browser. *Note: We intentionally drop support for hardware tiers above High (16GB+) to focus exclusively on accessible hardware.*
 
 | Tier | Available RAM | Typical devices |
 |---|---|---|
@@ -84,9 +81,10 @@ llamdrop classifies every device into one of 7 tiers at launch. Your tier determ
 | Low | 1 – 3 GB | Budget Android phones, Raspberry Pi 4 (4GB) |
 | Low-Mid | 3 – 6 GB | Mid-range phones, older laptops |
 | Mid | 6 – 12 GB | Modern phones, mainstream laptops |
-| High | 12 – 24 GB | Flagship phones, gaming laptops |
-| Desktop | 24 GB+ | Workstations, high-RAM PCs |
-| Workstation | 64 GB+ | Server-grade hardware |
+| High | 12 – 16 GB+ | Flagship phones, gaming laptops |
+
+**Hardware Restrictions & Overrides:**
+llamdrop enforces safety limits (like thermal throttling and battery thresholds) because mobile hardware isn't designed for sustained 100% CPU loads. While we enforce these out of the box to prevent damage or crashes, power users can override these limits (e.g. `allow_thermal_melt`) using `config.json` at their own risk.
 
 ---
 
@@ -110,16 +108,9 @@ llamdrop classifies every device into one of 7 tiers at launch. Your tier determ
 - Orange Pi 5
 - Rock Pi
 
-**Desktop / Laptop**
+**Linux Devices**
 - Old Intel laptops (4–8GB RAM)
 - AMD budget laptops
-- NVIDIA GPU desktops (CUDA path)
-- AMD GPU desktops (ROCm path)
-
-**Other**
-- Chromebook (Linux mode)
-- Old Intel Mac (pre-2019)
-- Windows PC (native PowerShell installer)
 
 ---
 
