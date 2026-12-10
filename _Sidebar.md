@@ -1,4 +1,4 @@
-### 🦙 LLAMdrop Wiki
+### 🦙 llamdrop Wiki
 * [[Home]]
 * [[Installation]]
 * [[Getting Started]]
@@ -14,4 +14,4 @@
 * [[Contributing]]
 
 ---
-> **Tip:** Running on budget hardware? Check the [[Model Catalog]] for Tier 1 models.
+> **Latest:** `v0.10.5` · Running on low RAM? Check [[Model Catalog]] for Micro-tier models.

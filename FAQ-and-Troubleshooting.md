@@ -5,147 +5,135 @@
 ### `curl: command not found`
 ```bash
 pkg install curl -y    # Termux
-sudo apt install curl  # Linux
+sudo apt install curl  # Debian/Ubuntu Linux
 ```
 
 ### `llamdrop: command not found` after install
-Reload your shell:
+Reload your shell config (or restart your terminal):
 ```bash
-source ~/.bashrc
+source ~/.bashrc   # bash
+source ~/.zshrc    # zsh
 ```
-Or restart Termux.
+For `fish`, `install.sh` runs `fish_add_path -U ~/.local/bin` automatically; if needed, run `fish_add_path ~/.local/bin`.
 
-### Installer fails or crashes immediately
-Check Python version — llamdrop needs 3.8+:
+### Installer fails or Python version too old
+Check Python version — llamdrop requires **Python 3.10+**:
 ```bash
 python3 --version
-pkg install python  # update if needed
+pkg install python  # update in Termux if needed
 ```
 
-### `llamdrop doctor` shows issues
-Run `llamdrop doctor` — it tells you exactly what's wrong and how to fix it. Follow the `→` fix suggestion for each failed check.
+### `llamdrop doctor` reports issues
+Run `llamdrop doctor` and inspect each check. Inside the interactive summary, press **`[F]`** to attempt automatic repair (re-downloads `llama-cli` / `models.json` from the latest GitHub Release, fixes `~/.llamdrop` directories, resets invalid `config.json`, or triggers `termux-setup-storage`).
 
 ---
 
 ## Downloads
 
 ### Download keeps stopping
-llamdrop auto-resumes. Just start the download again — it picks up where it left off using HTTP range requests. No progress is lost.
+llamdrop auto-resumes using HTTP `Range` requests (`wget -c` / `urllib`) and retries up to 5 times. Re-select the model to pick up where you left off.
 
-### "File size mismatch" after download
-Download was incomplete. Delete the partial file and retry:
+### "Download may be incomplete" / partial `.gguf` files
+Run cleanup to remove incomplete `.gguf` files (< 50 MB) automatically:
+```bash
+llamdrop doctor --cleanup
+```
+Or delete a specific file manually:
 ```bash
 rm ~/.llamdrop/models/<model-filename>.gguf
 ```
 
 ### "Not enough storage" warning
-Check what's in `~/.llamdrop/models/`:
-```bash
-ls -lh ~/.llamdrop/models/
-```
-Delete models you're not using to free space.
+Check downloaded model sizes in `~/.llamdrop/models/` or open **My downloaded models** in the TUI and type `X<number>` (e.g. `X1`) to delete unused managed models.
 
 ---
 
 ## Chat
 
-### Broken Output / Banner with Uncensored Models
-llamdrop uses the tokenizers bundled directly with models when downloaded so we don't have to manually update templates. However, if you use an **uncensored or custom community model**, many of them lack proper `tokenizer_config.json` metadata. When this happens, the prompt formatting breaks and you may see the `llama.cpp` banner bleed into chat. **This is an upstream issue with the model, not a bug in llamdrop.** Stick to the verified catalog if you want guaranteed stability.
+### Broken output or banner bleed with custom HuggingFace models
+Uncensored or custom community GGUFs sometimes omit proper `tokenizer_config.json` / template conventions or use an unexpected prompt style. Stick to verified catalog models for guaranteed template matching, or report template quirks with the exact repo ID.
 
 ### Model loads but crashes immediately
-Almost always out-of-memory. Try:
-1. Close all other apps before launching
-2. Use a smaller model or lower quantization
-3. Restart device to clear RAM, launch immediately
+Almost always out-of-memory (OOM):
+1. Close background apps before launching
+2. Choose a smaller model or lower quantization
+3. Check free RAM + zram via `llamdrop specs`
 
-### Responses are very slow
-Normal for CPU inference. Typical speeds:
+### Responses are slow
+Normal for CPU-only inference on phones or older CPUs:
 
-| Device | Speed |
+| Device | Typical CPU Speed |
 |---|---|
-| 4–6GB RAM phone | 5–15 t/s |
-| 8GB RAM phone | 15–30 t/s |
+| 4–6 GB RAM phone | 5–15 t/s |
+| 8 GB RAM phone | 15–30 t/s |
 | Raspberry Pi 4 | 3–8 t/s |
-| Linux laptop | 20–60+ t/s |
+| Linux laptop / GPU | 20–60+ t/s |
 
-Check `llamdrop doctor` to confirm llama.cpp binary is running correctly.
+Run `llamdrop doctor` to confirm `llama-cli` is healthy and check your selected backend with `llamdrop specs`.
 
 ### "Context trimmed" message
-llamdrop automatically removed oldest messages to prevent OOM crash. The model still has recent conversation. This is expected in long sessions.
+When available RAM falls below `1.5 GB` (`LOW`) or `0.8 GB` (`CRITICAL`), llamdrop trims middle turns automatically while preserving your opening exchange so inference doesn't OOM crash.
 
-### Prompt tokens showing in output (`<|im_start|>system` etc.)
-This can happen with certain llama.cpp builds. The response is still correct — the tokens before the model's reply are just prompt echo that didn't get filtered. Run `llamdrop update` to get the latest chat.py with improved filtering.
+### Prompt tokens appearing in output (`<|im_start|>`, etc.)
+Run `llamdrop update` to ensure you have the latest `prompts.py` template cleanup rules.
 
-### `/export` command — file not found after export
-The export goes to your Downloads folder. Check:
+### `/export` command — where is my exported chat saved?
+Exports are written as `llamdrop-<model>-<timestamp>.md` in the first available directory:
+- `~/storage/shared/Download/` (Termux with storage permission)
+- `~/storage/downloads/`
+- `~/Downloads/`
+- `~/.llamdrop/exports/`
+
 ```bash
-ls ~/storage/shared/Download/llamdrop-chat-*.md
+ls -lt ~/storage/shared/Download/llamdrop-*.md ~/Downloads/llamdrop-*.md 2>/dev/null
 ```
 
 ---
 
-## Update
+## Updating & Repair
 
-### `llamdrop update` shows "Already up to date" but I want to force re-pull
-Pull a specific file manually:
+### How does `llamdrop update` choose what version to install?
+Since `v0.10.4`, both `llamdrop update` and `install.sh` pull strictly from the **latest published GitHub Release** (`/releases/latest`) — never work-in-progress commits on `main`.
+
+### My installation is corrupted or missing new modules
+Re-run the release-pinned installer cleanly (it preserves `~/.llamdrop/models` and `~/.llamdrop/sessions` — note it refreshes `config.json` metadata):
 ```bash
-curl -sL https://raw.githubusercontent.com/DeVenLucaz/llamdrop/main/modules/chat.py \
-  -o ~/.llamdrop/modules/chat.py
+curl -fsSL https://github.com/DeVenLucaz/llamdrop/releases/latest/download/install.sh | bash
 ```
-
-### Update downloaded files but new modules are missing
-This happens when updating from an older version that didn't know about new modules. Pull the updater first, then update again:
+To install or pin a specific release tag:
 ```bash
-curl -sL https://raw.githubusercontent.com/DeVenLucaz/llamdrop/main/modules/updater.py \
-  -o ~/.llamdrop/modules/updater.py
-llamdrop update
+LLAMDROP_RELEASE_TAG=v0.10.5 bash -c 'curl -fsSL https://github.com/DeVenLucaz/llamdrop/releases/download/v0.10.5/install.sh | bash'
 ```
 
 ---
 
-## Config
+## Config & Logs
 
-### Where is the config file?
-```
-~/.llamdrop/config.json
-```
-Edit with any text editor (nano, vim, Acode).
+### Where are config and logs stored?
+- Config: `~/.llamdrop/config.json` (plus auto-generated reference `~/.llamdrop/config_README.txt`)
+- Logs: `~/.llamdrop/logs/llamdrop.log` (rotating log; disable with `LLAMDROP_DISABLE_FILE_LOG=1` or override level with `LLAMDROP_LOG_LEVEL=DEBUG`)
 
-### I broke the config file (invalid JSON)
-Reset it:
-```bash
-rm ~/.llamdrop/config.json
-llamdrop  # will recreate with defaults
-```
-
-### My config changes aren't taking effect
-Config is read at launch. Restart llamdrop after editing.
+### Do I need to restart after editing `config.json`?
+You can edit settings interactively right inside the TUI **Config** screen (`[R]` resets all defaults, or type `auto` on any setting to clear overrides), and `config.py` also hot-reloads external edits automatically based on file modification time (`mtime`). If `config.json` contains invalid JSON, delete it (`rm ~/.llamdrop/config.json`) or run `llamdrop doctor` → `[F]`.
 
 ---
 
 ## General
 
-### Does llamdrop send any data anywhere?
-No. Everything runs locally on your device. The only network requests are: downloading models, fetching models.json updates, and live HuggingFace search (only when you use it).
+### Does llamdrop send any telemetry or chat data?
+No telemetry is ever collected. Network traffic occurs only for:
+1. Checking/installing published releases on GitHub (`install.sh` / `llamdrop update` / background catalog check)
+2. Searching or downloading GGUF models from HuggingFace when requested
 
 ### Can I use llamdrop offline?
-Yes — once installed with a model downloaded. llamdrop needs internet only for downloads, updates, and HuggingFace search.
-
-### The UI looks broken or garbled
-Make sure Termux is up to date (install from F-Droid). If the banner looks wrong, that's cosmetic only — the rest of the UI works fine.
+Yes — once installed with at least one model downloaded, chatting and local GGUF scanning work completely offline.
 
 ### Battery warning before chat
-If battery is below 15% (configurable in config.json), llamdrop warns you before starting a chat session. You can continue anyway by typing `y`. Change the threshold:
-```json
-"warn_battery_below": 10
-```
+By default llamdrop warns below `15%` battery (`"warn_battery_below": 15`). Adjust the percentage or set `"allow_thermal_melt": true` in **Config** / `~/.llamdrop/config.json`.
 
 ---
 
 ## Still Stuck?
 
-Open a [GitHub Issue](https://github.com/DeVenLucaz/llamdrop/issues) with:
-- Device name and chipset
-- Output of `llamdrop doctor`
-- Exact error message
-- What you were doing when it broke
+- Open a bug report on [GitHub Issues](https://github.com/DeVenLucaz/llamdrop/issues) with your device chipset, `llamdrop specs`, `llamdrop doctor` output, and relevant lines from `~/.llamdrop/logs/llamdrop.log`.
+- For security issues, follow [SECURITY.md](https://github.com/DeVenLucaz/llamdrop/blob/main/SECURITY.md) and use private vulnerability reporting instead of public issues.

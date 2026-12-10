@@ -1,4 +1,4 @@
-Thank you. llamdrop exists for people who get left out of the AI conversation because of hardware or money. Every contribution helps someone who was in that position.
+Thank you! llamdrop exists for people left out of local AI because of hardware or budget constraints. Every contribution — code, tests, docs, translations, or device reports — helps someone get unstuck.
 
 **All contributions are GPL v3 licensed. Everything stays free. Always.**
 
@@ -7,43 +7,36 @@ Thank you. llamdrop exists for people who get left out of the AI conversation be
 ## You Don't Need to Be a Developer
 
 ### 📲 Test a model on your device
+1. Run `llamdrop specs` and test the model on your hardware
+2. Open [`models.json`](https://github.com/DeVenLucaz/llamdrop/blob/main/models.json)
+3. Update `"verified": true` if it ran stably and note any helpful details
+4. Also consider adding your device to [`docs/DEVICES.md`](https://github.com/DeVenLucaz/llamdrop/blob/main/docs/DEVICES.md)
+5. Open a PR titled `[device] Confirmed: <model> on <chipset>`
 
-This is the most valuable thing you can do. Real hardware test results are what the catalog is built on.
+### 🆕 Add a new model to `models.json`
+Confirm before opening a PR:
+- [ ] GGUF format downloadable from HuggingFace without login
+- [ ] Compatible open-source / free license
+- [ ] Personally tested on hardware matching the target tier (prefer `<= 8 GB` RAM focus)
+- [ ] `min_ram_gb` per variant reflects real observation
+- [ ] Correct `prompt_format` (`chatml`, `llama3`, `gemma`, or `phi3`), `tier`, `min_tier`, `max_tier`, `provider`, and `categories`
 
-If you successfully ran a model:
-1. Open `models.json` in the repo
-2. Find the model entry
-3. Add your device's chipset to `confirmed_devices`
-4. Change `"verified": false` to `"verified": true` if it ran stably
-5. Open a Pull Request titled: `[device] Confirmed: <model> on <chipset>`
-
-### 🆕 Add a new model to the catalog
-
-Before submitting, confirm:
-- [ ] GGUF format, downloadable from HuggingFace without login
-- [ ] `"license_allows_free_use": true` — check the model's license page
-- [ ] You tested it on a device with ≤8GB RAM
-- [ ] `min_ram_gb` values come from real observation, not estimated from file size
-- [ ] `prompt_format` is set correctly (`chatml`, `llama3`, `gemma`, or `phi3`)
-- [ ] `min_device_level` and `max_device_level` are set correctly
-- [ ] `"verified": true` only if you tested it yourself
-
-Required fields in models.json:
 ```json
 {
   "id": "model-id",
   "name": "Display Name",
   "tier": 2,
-  "min_device_level": "low",
-  "max_device_level": "high",
+  "min_tier": "low",
+  "max_tier": "high",
+  "provider": "Alibaba",
+  "categories": ["chat", "reasoning"],
   "hf_repo": "org/repo-GGUF",
   "prompt_format": "chatml",
-  "best_for": "what it's good at",
+  "best_for": "What this model is best at",
   "languages": ["english"],
   "license": "Apache 2.0",
-  "license_allows_free_use": true,
   "verified": true,
-  "note": "Optional notes about this model",
+  "note": "Optional test notes",
   "variants": {
     "Q4_K_M": {
       "filename": "model-q4_k_m.gguf",
@@ -54,86 +47,62 @@ Required fields in models.json:
 }
 ```
 
-### 🌐 Translate the UI
+### 🌐 Translate the UI & 📝 Write Device Guides
+- Translations live in `modules/i18n.py` (`en`, `hi`, `es`, `pt`, `ar`).
+- Device guides and compatibility rows belong in `docs/DEVICES.md`.
 
-All UI strings are in `modules/i18n.py`. Currently supported: English, Hindi, Spanish, Portuguese, Arabic. If you can translate to Swahili, Bengali, French, or any other language — open an Issue and we'll set it up. If a translation is incomplete, llamdrop now reports which phrases are missing.
-
-### 📝 Write a device guide
-
-Got llamdrop working on a specific device with some quirks? Write a short guide. Add it to `docs/devices/YOUR_DEVICE.md` and open a PR.
-
-### 🐛 Report a bug
-
-Open a GitHub Issue and include:
-- Device name and chipset
-- Output of `llamdrop doctor`
-- Exact error message
-- Which model you were running
-- OS (Android/Termux, Linux, Raspberry Pi OS)
-
-### ⭐ Star the repo
-
-It helps people find llamdrop when they search for the same problem you had.
+### 🐛 Report a Bug or Security Issue
+- Regular bugs/crashes: open a [GitHub Issue](https://github.com/DeVenLucaz/llamdrop/issues) with device chipset, `llamdrop specs`, `llamdrop doctor`, and exact errors.
+- Security vulnerabilities: **do not** open a public issue — use GitHub's private reporting flow per [`SECURITY.md`](https://github.com/DeVenLucaz/llamdrop/blob/main/SECURITY.md).
 
 ---
 
 ## For Developers
 
-### Philosophy
+### Philosophy & Standards
+- **Keep modules focused and under 500 lines.** Split large areas into single-purpose helpers rather than monolithic files.
+- **Zero required runtime dependencies.** Core runtime uses Python 3.10+ stdlib only (`pdfminer.six` is an optional extra via `pip install -e ".[pdf]"`).
+- **Typed error handling & logging.** Catch specific exceptions and log via `modules/logger.py` instead of bare `except:`.
+- **Boundary safety.** Route repo IDs, URLs, filenames, session names, and target paths through `modules/validation.py`.
 
-- **Keep it simple.** Readable by someone learning Python.
-- **No unnecessary dependencies.** Standard library only — no extra pip packages.
-- **Every function does one thing.** Comment the *why*, not just the *what*.
-- **Plain language errors.** No raw stack traces shown to users.
-- **Python 3.8+ compatibility.** Termux on older Android may have 3.8.
+### Local Dev Setup & CI Checks
+
+Matches `.github/workflows/code-check.yml`:
+
+```bash
+git clone https://github.com/DeVenLucaz/llamdrop.git
+cd llamdrop
+pip install -e .
+pip install -r requirements-dev.txt
+
+ruff check llamdrop.py modules tests
+mypy
+bandit -c pyproject.toml -r llamdrop.py modules -ll
+pip-audit -r requirements.txt -r requirements-dev.txt
+LLAMDROP_DISABLE_FILE_LOG=1 python3 -m unittest discover -s tests -v
+LLAMDROP_DISABLE_FILE_LOG=1 pytest --cov --cov-fail-under=45
+```
+
+Or open the repository in a **VS Code Dev Container** (`.devcontainer/devcontainer.json`) or build the `Dockerfile`.
 
 ### Module Boundaries
 
-Each module has one job. Don't reach across modules.
-
-| Module | Its job | Do not add |
-|---|---|---|
-| `specs.py` | DeviceProfile, tier, backend, shared RAM read | UI, download logic |
-| `device.py` | Hardware detection bridge | UI, download logic |
-| `browser.py` | Model selection UI | Download triggering |
-| `downloader.py` | Download and verify | Launch logic |
-| `launcher.py` | Build llama.cpp command | Chat loop |
-| `chat.py` | Chat loop, context trim | Model selection |
-| `config.py` | Read/write config.json (hot-reload) | Hardware detection |
-| `battery.py` | Battery reading | Any UI |
-| `benchmarks.py` | Store/read t/s scores (rolling avg) | Any UI |
-| `doctor.py` | Health checks + Ollama check | Chat logic |
-| `updater.py` | Pull updates from GitHub | Any UI |
-| `hf_search.py` | HuggingFace API queries | Catalog reads |
-| `ram_monitor.py` | RAM reading | Any UI |
-| `i18n.py` | Translation strings | Any logic |
-| `filecontext.py` | File attachment for chat | Any UI |
-| `backends/ollama.py` | Ollama HTTP API calls | Any UI |
+See [`modules/README.md`](https://github.com/DeVenLucaz/llamdrop/blob/main/modules/README.md) for the complete index:
+- Entry & TUI: `llamdrop.py`, `modules/tui_menu.py`, `modules/views.py`, `modules/i18n.py`
+- Hardware & specs: `modules/specs.py`, `modules/specs_types.py`, `modules/hw_detect.py`, `modules/specs_format.py`, `modules/device.py`
+- Discovery & download: `modules/browser.py`, `modules/hf_search.py`, `modules/downloader.py`, `modules/download_transport.py`
+- Inference & chat: `modules/launcher.py`, `modules/prober.py`, `modules/chat.py`, `modules/chat_ui.py`, `modules/prompts.py`, `modules/inference.py`, `modules/ram_monitor.py`, `modules/battery.py`, `modules/benchmarks.py`, `modules/filecontext.py`, `modules/backends/ollama.py`
+- Ops & safety: `modules/validation.py`, `modules/logger.py`, `modules/config.py`, `modules/updater.py`, `modules/doctor.py`, `modules/doctor_checks.py`
 
 ### Adding a New Module
-
-If you add a new module:
-1. Add it to the `for module in ...` list in `install.sh`
+If you add a file under `modules/`:
+1. Add it to `install.sh` (`for module in ...`)
 2. Add it to `UPDATE_FILES` in `modules/updater.py`
-3. Add a graceful `ImportError` fallback in any file that imports it
-
-### Pull Request Process
-
-1. Fork the repo
-2. Create a branch: `git checkout -b your-change`
-3. Make your change and test it in Termux or a Linux terminal
-4. Open a PR with a clear description of what changed and why
+3. Document it in `modules/README.md` (and `pyproject.toml` `[tool.mypy]` files list if typed)
+4. Cover it with offline unit tests in `tests/` (verified by `tests/test_filecontext_and_misc.py`)
 
 ---
 
-## Code of Conduct
+## Code of Conduct & License
 
-Be kind. This project is for people learning under constraints. Treat everyone — especially beginners — with patience and respect. No gatekeeping. No elitism.
-
-If someone asks a question that seems basic, answer it. That person might be running llamdrop on their only device.
-
----
-
-## License
-
-By contributing, you agree your contribution is licensed under GPL v3 — free and open source forever.
+Please follow [`CODE_OF_CONDUCT.md`](https://github.com/DeVenLucaz/llamdrop/blob/main/CODE_OF_CONDUCT.md). All contributions are licensed under **GNU GPL v3.0** — free and open source forever.

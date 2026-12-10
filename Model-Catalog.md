@@ -1,168 +1,157 @@
-llamdrop uses a two-layer model system. The verified catalog is the safe default. Live HuggingFace search gives access to everything else.
+llamdrop uses a two-layer model system. The **26-model curated catalog** (`models.json`) is the safe default filtered to your hardware tier and live RAM. **Live HuggingFace search** gives access to any public GGUF repository or direct URL.
 
 ---
 
-## Layer 1 — Verified Catalog
+## Layer 1 — Curated Catalog (`models.json`)
 
-Every model in the verified catalog has been:
-- Tested on real hardware across device tiers
-- Confirmed downloadable from HuggingFace without login
-- Assigned accurate RAM requirements based on real observation (not estimated from file size)
-- Licensed for free use (Apache 2.0, MIT, or equivalent)
-- Given a `prompt_format` field so the correct chat template is used automatically
+Every model in `models.json` includes:
+- Direct HuggingFace GGUF repository info (no login or API key required)
+- Observed `min_ram_gb` per quantization variant
+- Tier bounds (`tier`, `min_tier`, `max_tier`), `provider`, and `categories` (`chat`, `coding`, `reasoning`, `multilingual`, `fast`, `math`)
+- `prompt_format` (`chatml`, `llama3`, `gemma`, or `phi3`) for automatic template matching
 
-llamdrop shows **only models your device can actually run**, based on your device tier and available RAM at launch time. The browser header shows your current tier so you know where you stand.
+llamdrop automatically hides models outside your hardware tier and available RAM at launch. Use `[C]` (Category), `[P]` (Provider), or `[U]` (Unhide Unsupported) in the browser to filter or expand the list.
 
 ---
 
-## Device Tiers
+## Device Tiers (`modules/specs.py`)
 
-| Tier | Available RAM | Typical devices |
+| Tier | Device RAM | Typical Devices |
 |---|---|---|
-| Micro | < 1 GB | Very old phones, minimal Linux |
-| Low | 1 – 3 GB | Budget Android phones, Raspberry Pi 4 (4GB) |
-| Low-Mid | 3 – 6 GB | Mid-range phones, older laptops |
-| Mid | 6 – 12 GB | Modern phones, mainstream laptops |
-| High | 12 – 16 GB+ | Flagship phones, gaming laptops |
+| Micro | `< 2 GB` | Entry-level phones, minimal Linux VMs |
+| Low | `2 – 4 GB` | Budget Android phones, Raspberry Pi 4 (4GB) |
+| Low-Mid | `4 – 6 GB` | Mid-range phones, older laptops |
+| Mid | `6 – 12 GB` | 8GB+ Android phones, Raspberry Pi 5 (8GB), mainstream laptops |
+| High | `12 GB+` | Flagship phones, 12–24GB Linux laptops & desktops |
 
 ---
 
-## Micro Tier — Ultra Low RAM (under 1GB available)
+## Tier 1 / Micro (`< 2 GB` RAM) — 6 Models
 
-| Model | Params | Min RAM | Best For |
-|---|---|---|---|
-| SmolLM2 135M | 135M | 0.5GB | Ultra-fast, basic Q&A |
-| SmolLM2 360M | 360M | 0.8GB | Basic chat |
-| Qwen2.5 0.5B | 500M | 1.0GB | General chat — best Micro quality |
-| TinyLlama 1.1B | 1.1B | 1.2GB | Lightweight chat, fast replies |
-| Gemma 3 1B | 1B | 1.2GB | General chat |
-| SmolLM2 1.7B | 1.7B | 1.8GB | Chat, summarization — HuggingFace's best small model |
-| Qwen3 0.6B | 600M | 1.1GB | Fast reasoning on budget hardware |
+| Model | Provider | Min RAM | Prompt Format | Best For |
+|---|---|---|---|---|
+| SmolLM2 135M | HuggingFace | 0.5 GB | `chatml` | Ultra-fast replies, simple Q&A |
+| SmolLM2 360M | HuggingFace | 0.8 GB | `chatml` | Basic lightweight chat |
+| Gemma 3 1B | Google | 0.9 GB | `gemma` | Fast chat, lightweight tasks |
+| Qwen3 0.6B | Alibaba | 1.0 GB | — (`/think` mode) | Basic tasks and lightweight reasoning on budget devices |
+| Qwen3 1.7B | Alibaba | 1.2 GB | `chatml` | Smart fast chat — stronger than 2.5 at similar size |
+| SmolLM2 1.7B | HuggingFace | 1.3 GB | `chatml` | Chat, summarization, instruction following |
 
-**Recommended for Micro:** Qwen2.5 0.5B or SmolLM2 1.7B
-
----
-
-## Low Tier — Standard (1–3GB available)
-
-| Model | Params | Min RAM | Best For |
-|---|---|---|---|
-| Qwen2.5 1.5B | 1.5B | 2.0GB | General chat, coding — recommended default |
-| Qwen2.5 Coder 1.5B | 1.5B | 2.0GB | Code generation, debugging |
-| Llama 3.2 1B | 1B | 1.6GB | Fast general chat |
-| DeepSeek R1 Distill 1.5B | 1.5B | 2.0GB | Step-by-step reasoning, math |
-| SmolLM3 3B | 3B | 2.8GB | General chat |
-
-**Recommended for Low:** Qwen2.5 1.5B Q4_K_M for most phones.
+**Recommended for Micro:** `Qwen3 0.6B` (`< 2 GB` devices) or `Qwen3 1.7B` / `SmolLM2 1.7B` when RAM allows.
 
 ---
 
-## Low-Mid Tier (3–6GB available)
+## Tier 2 / Low (`2–4 GB` RAM) — 8 Models
 
-| Model | Params | Min RAM | Best For |
-|---|---|---|---|
-| Llama 3.2 3B | 3B | 4.0GB | General chat, reasoning |
-| Qwen2.5 3B | 3B | 4.0GB | Multilingual, general chat |
-| Qwen2.5 Coder 3B | 3B | 4.0GB | Code generation, review |
-| DeepSeek R1 7B Q2 | 7B | 5.0GB | Advanced reasoning, problem solving |
-| Mistral 7B v0.3 | 7B | 5.5GB | Best overall quality in this tier |
-| Llama 3.1 8B | 8B | 5.5GB | General chat, long context |
+| Model | Provider | Min RAM | Prompt Format | Best For |
+|---|---|---|---|---|
+| Llama 3.2 1B | Meta | 1.0 GB | `llama3` | General chat, instruction following |
+| Qwen2.5 1.5B | Alibaba | 1.5 GB | `chatml` | General chat, coding help, reasoning |
+| Qwen2.5 Coder 1.5B | Alibaba | 2.0 GB | `chatml` | Writing and explaining code |
+| DeepSeek R1 Distill 1.5B | Alibaba | 2.0 GB | `chatml` | Step-by-step reasoning, math, logic |
+| Phi-4 Mini 3.8B | Microsoft | 2.0 GB | `phi3` | Compact reasoning, coding, and math |
+| Qwen3 4B | Alibaba | 2.0 GB | `chatml` | Strong reasoning, coding, and chat under 3–4 GB |
+| Gemma 3 4B | Google | 2.1 GB | `gemma` | High-quality chat, reasoning, multilingual |
+| Aya Expanse 8B | Cohere | 3.8 GB | `chatml` | Multilingual chat — Hindi, Marathi, Arabic, 100+ languages (`Q2_K`) |
 
-**Recommended for Low-Mid:** Mistral 7B or Llama 3.1 8B for best quality.
-
----
-
-## Mid Tier (6–12GB available)
-
-| Model | Params | Min RAM | Best For |
-|---|---|---|---|
-| Gemma 3 12B | 12B | 8.0GB | Reasoning, general quality |
-| Qwen3 8B | 8B | 6.5GB | Multilingual, strong reasoning |
-| DeepSeek R1 14B | 14B | 10.0GB | Advanced reasoning, math |
-| Mistral NeMo 12B | 12B | 8.5GB | Long context, general quality |
+**Recommended for Low:** `Qwen2.5 1.5B` or `Qwen3 1.7B` / `Phi-4 Mini 3.8B`.
 
 ---
 
-## High Tier (12–16GB+ available)
+## Tier 3 / Low-Mid (`4–6 GB` RAM) — 6 Models
 
-| Model | Params | Min RAM | Best For |
-|---|---|---|---|
-| Gemma 3 27B | 27B | 18.0GB | Strong general quality |
-| Qwen3 32B | 32B | 22.0GB | Multilingual, reasoning |
-| DeepSeek R1 32B | 32B | 22.0GB | Advanced reasoning |
-| Qwen2.5 Coder 32B | 32B | 22.0GB | Code generation at scale |
+| Model | Provider | Min RAM | Prompt Format | Best For |
+|---|---|---|---|---|
+| SmolLM3 3B | HuggingFace | 1.6 GB | `chatml` | Multilingual chat, reasoning, long context |
+| Llama 3.2 3B | Meta | 1.6 GB | `llama3` | General purpose, writing, analysis |
+| Qwen2.5 3B | Alibaba | 1.6 GB | `chatml` | Advanced chat, coding, multilingual |
+| Mistral 7B v0.3 | Mistral | 3.8 GB | `llama3` | High-quality responses, writing, analysis |
+| Qwen2.5 Coder 3B | Alibaba | 4.0 GB | `chatml` | Code generation, debugging, review |
+| DeepSeek R1 Distill 7B | DeepSeek | 4.0 GB | `llama3` | Advanced reasoning, math, problem solving |
+
+**Recommended for Low-Mid:** `Phi-4 Mini 3.8B`, `Qwen2.5 3B`, or `Mistral 7B v0.3` depending on live free RAM.
 
 ---
 
-## Multilingual Models
+## Tier 4 / Mid & High (`6–12 GB` and `12 GB+` RAM) — 6 Models
 
-| Model | Languages | Tier |
-|---|---|---|
-| Aya Expanse 8B Q2 | 100+ languages including **Hindi, Marathi, Arabic** | Low-Mid |
-| Qwen2.5 3B / 7B | Strong multilingual | Low-Mid |
-| Qwen3 series | Strong multilingual | All |
+| Model | Provider | Min RAM | Prompt Format | Best For |
+|---|---|---|---|---|
+| Llama 3.1 8B | Meta | 6.5 GB | `llama3` | General purpose, writing, analysis |
+| Qwen2.5 7B | Alibaba | 6.5 GB | `chatml` | Multilingual, coding, strong reasoning |
+| Qwen2.5 Coder 7B | Alibaba | 6.5 GB | `chatml` | Code generation, debugging, code review |
+| Qwen3 8B | Alibaba | 7.0 GB | `chatml` | Strong mid-range reasoning, coding, multilingual |
+| Mistral NeMo 12B | Mistral | 7.5 GB | `llama3` | Long context, writing, analysis |
+| Gemma 3 12B | Google | 9.5 GB | `gemma` | High-quality chat, reasoning, multilingual |
 
-Arabic, Hindi, Spanish, and Portuguese UI languages are also supported natively.
+Devices in the **High (`12 GB+`)** tier also see all `low_mid–high` and `mid–high` catalog models at higher quantizations (`Q6_K` / `Q8_0`), and can pull larger GGUFs via **Search HuggingFace**.
+
+---
+
+## Multilingual Models & UI Languages
+
+- **Multilingual models in catalog:** `Aya Expanse 8B` (100+ languages incl. Hindi, Marathi, Arabic), `Qwen3` series, `Qwen2.5` series, `SmolLM3 3B`, `Gemma 3` series
+- **Built-in UI languages (`modules/i18n.py`):** English, Hindi, Spanish, Portuguese, Arabic
 
 ---
 
 ## Prompt Formats
 
-Each model uses a specific chat template. llamdrop auto-detects this from `models.json` — no manual setup needed.
+llamdrop matches `prompt_format` from `models.json` automatically (falling back cleanly to `chatml`):
 
-| Format | Models |
+| Format | Representative Models |
 |---|---|
-| ChatML | Qwen series, SmolLM2, TinyLlama, DeepSeek R1 1.5B, Aya |
-| Llama3 | Llama 3.2 / 3.1 / 3.3, Mistral 7B / NeMo, DeepSeek R1 7B+ |
-| Gemma | Gemma 2, Gemma 3 |
-| Phi3 | Phi-3 Mini, Phi-3.5 Mini, Phi-4 |
+| `chatml` | Qwen3 / Qwen2.5 series, SmolLM2 / SmolLM3, DeepSeek R1 Distill 1.5B, Aya Expanse 8B |
+| `llama3` | Llama 3.1 / 3.2, Mistral 7B v0.3, Mistral NeMo 12B, DeepSeek R1 Distill 7B |
+| `gemma` | Gemma 3 (1B / 4B / 12B) |
+| `phi3` | Phi-4 Mini 3.8B |
 
 ---
 
-## Quantization
+## Quantization Selection
 
-llamdrop picks the right level for your device automatically based on live RAM at download time.
+`smart_pick_variant()` in `modules/downloader.py` re-checks live free RAM (`avail_ram - 0.4 GB`) at download time and selects the highest-quality fitting variant in order:
 
-| Level | Quality | When used |
-|---|---|---|
-| Q5_K_M | Best | Plenty of RAM available |
-| Q4_K_M | Very good | Standard — most devices |
-| IQ3_M | Good | Moderate RAM pressure — better quality than Q2_K |
-| IQ2_M | Acceptable | Tight RAM — better than Q2_K at same size |
-| Q2_K | Acceptable | Last resort — RAM is very tight |
+`Q8_0` → `Q6_K` → `Q5_K_M` → `Q5_K_S` → `Q5_K` → `Q4_K_M` → `Q4_K_S` → `Q4_K` → `Q3_K_M` → `Q3_K` → `IQ3_M` → `IQ2_M` → `Q2_K`
 
-> **Note:** IQ quants (IQ2/IQ3/IQ4) automatically disable Vulkan GPU acceleration — they are incompatible with the Vulkan compute path. llamdrop handles this automatically.
+> **Note:** `IQ` quants (`IQ2_M`, `IQ3_M`, etc.) automatically force `--n-gpu-layers 0` (CPU only) in `modules/launcher.py` because they are incompatible with Vulkan compute paths.
 
 ---
 
-## Layer 2 — Live HuggingFace Search
+## Layer 2 — Live HuggingFace Search & Direct URLs
 
-Select **Search HuggingFace** from the menu to search any GGUF model. llamdrop estimates RAM from file size and quantization. Results are clearly marked **unverified** — use this for models not in the catalog. You can also paste direct HuggingFace file URLs (e.g. `https://huggingface.co/.../file.gguf`) to bypass searching entirely.
+Select **Search HuggingFace** from the main menu to search trending GGUF repos or paste a direct HuggingFace URL (`https://huggingface.co/<owner>/<repo>/resolve/main/<file>.gguf`). URLs and repository IDs are validated by `modules/validation.py`, and results are clearly labeled **unverified** with RAM estimated from quantization size.
 
 ---
 
-## Adding a Model to the Catalog
+## Adding a Model to `models.json`
 
-Open a Pull Request editing `models.json`. Each entry needs:
+Open a Pull Request editing `models.json` in the main repository:
 
 ```json
 {
   "id": "model-id",
   "name": "Display Name",
   "tier": 2,
-  "min_device_level": "low",
-  "max_device_level": "high",
+  "min_tier": "low",
+  "max_tier": "high",
+  "provider": "Alibaba",
+  "categories": ["chat", "reasoning"],
   "hf_repo": "org/repo-name-GGUF",
   "prompt_format": "chatml",
-  "best_for": "what it's good at",
+  "best_for": "What this model excels at",
   "languages": ["english"],
   "license": "Apache 2.0",
-  "license_allows_free_use": true,
   "verified": true,
+  "note": "Optional test notes",
   "variants": {
-    "Q4_K_M": {"filename": "model-q4_k_m.gguf", "download_size_gb": 1.0, "min_ram_gb": 2.0}
+    "Q4_K_M": {
+      "filename": "model-q4_k_m.gguf",
+      "download_size_gb": 1.0,
+      "min_ram_gb": 2.0
+    }
   }
 }
 ```
 
-See [Contributing](Contributing) for full guidelines.
+See [Contributing](Contributing) for testing checklists and PR guidelines.

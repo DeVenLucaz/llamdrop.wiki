@@ -1,4 +1,4 @@
-Community-tested devices. If you've run llamdrop on your device, open a PR to add it here.
+Community-tested devices and hardware support notes. If you've run llamdrop on your device, open a PR editing [`docs/DEVICES.md`](https://github.com/DeVenLucaz/llamdrop/blob/main/docs/DEVICES.md) to add it.
 
 ---
 
@@ -6,13 +6,13 @@ Community-tested devices. If you've run llamdrop on your device, open a PR to ad
 
 | Column | Meaning |
 |---|---|
-| Device | The actual device name |
-| Chipset | The processor inside |
+| Device | Device name |
+| Chipset | SoC / CPU inside |
 | RAM | Total device RAM |
 | Platform | How llamdrop was run |
 | Max Stable Model | Largest model confirmed to run without crashing |
 | Vulkan | Whether GPU acceleration worked |
-| Notes | Anything specific to this device |
+| Notes | Device-specific observations |
 
 ---
 
@@ -36,94 +36,69 @@ Community-tested devices. If you've run llamdrop on your device, open a PR to ad
 
 | Platform | Status | Architecture | Notes |
 |---|---|---|---|
-| Android via Termux | 🎯 Primary test platform | ARM64 | Built and tested here first. GPU intentionally CPU-only (Android GPU slower than CPU for inference). |
-| Linux laptop / desktop | ✅ Fully supported | x86_64 or ARM64 | Any distro. Vulkan/CUDA/ROCm auto-detected. |
-| Raspberry Pi 4 / 5 | ✅ Fully supported | ARM64 | |
-| Chromebook (Linux mode) | 🔄 Should work | ARM64 or x86_64 | |
-| Orange Pi / other SBCs | 🔄 Should work | ARM64 | Any ARM64 Linux |
-| iOS | ❌ Not supported | — | No proper terminal environment |
-| macOS | ❌ Dropped in v0.10.0 | — | Desktop/Workstation scope removed |
-| Windows | ❌ Dropped in v0.10.0 | — | Desktop/Workstation scope removed |
+| Android via Termux | 🎯 Primary test platform | ARM64 | Built and tested here first; Termux defaults safely to CPU backend |
+| Linux laptop / desktop | ✅ Fully supported | x86_64 or ARM64 | Arch/CachyOS, Fedora, Debian/Ubuntu — Vulkan/CUDA/ROCm & Ollama auto-detected |
+| Raspberry Pi 4 / 5 | ✅ Fully supported | ARM64 | Uses ARM64 Linux builds |
+| Windows (WSL2) | 🔄 Supported in Linux mode | x86_64 / ARM64 | Dedicated `Platform.WSL` detection built in |
+| Chromebook (Linux mode) | 🔄 Should work | ARM64 or x86_64 | Crostini Linux container |
+| Orange Pi / SBCs | 🔄 Should work | ARM64 | Any ARM64 Linux |
+| macOS | ❌ Dropped in v0.10.0 | — | Use Ollama or LM Studio instead |
+| Windows (native) | ❌ Dropped in v0.10.0 | — | Use WSL2, Ollama, or LM Studio instead |
+| iOS | ❌ Not supported | — | No native terminal environment |
 
 ---
 
-## Vulkan GPU Acceleration
+## GPU Acceleration & Dynamic Probing
 
-llamdrop auto-detects GPU support at launch. The decision is shown in the Device Profile on first launch and in the Device Info screen.
+llamdrop detects GPU vendor at launch (`modules/hw_detect.py`) and pairs it with **Dynamic Backend Probing** (`modules/prober.py`):
 
-| GPU Type | Devices | Status |
+| GPU / Backend | Environment | Status |
 |---|---|---|
-| Adreno (Qualcomm) | Snapdragon phones | ⚠️ Detected but disabled on Android — driver present, hardware not usable for AI inference |
-| Mali (ARM) | MediaTek, some Samsung | ⚠️ Detected but disabled on Android — slower than CPU for inference |
-| Desktop Vulkan | Linux laptops/desktops with AMD or Intel | ✅ Active |
-| CUDA | NVIDIA desktop/laptop GPUs | ✅ Active — auto-selected at install time |
-| ROCm | AMD desktop GPUs (Linux) | ✅ Active — auto-selected at install time |
+| Android Termux (`llama-cpp` pkg) | Android phones | ⚠️ CPU-only default — mobile GPU Vulkan drivers are frequently absent or slower than big-core CPU |
+| Desktop Vulkan | Linux laptops/desktops (NVIDIA, AMD, Intel) | ✅ Auto-selected when supported (`999` layers offloaded) |
+| NVIDIA CUDA / AMD ROCm / Intel IPEX-LLM | Linux desktops/workstations | ✅ Supported in `specs.py` / `install.sh` backend selection |
+| Ollama HTTP API | Linux systems running Ollama | ✅ Auto-detected when Ollama server is active |
 
-> **Why is Android GPU disabled?** Android Vulkan drivers for Mali and Adreno are designed for graphics, not general compute. Running AI inference through them is typically slower than CPU and can cause crashes. llamdrop makes this decision automatically.
-
-GPU layers are offloaded conservatively on desktop Vulkan based on available RAM:
-- 4GB+ free → 20 layers
-- 2.5GB+ free → 10 layers
-- 2GB+ free → 5 layers
-- Under 2GB → CPU only
-
-IQ quants (IQ2/IQ3/IQ4) always run CPU-only regardless of GPU availability — they are incompatible with the Vulkan compute path.
+- **Empirical Micro-Benchmark:** On first launch with `llama-cli`, `prober.py` compares `CPU` (`-ngl 0`) vs `Vulkan` (`-ngl 999`) with a tiny 15M test model and saves the faster stable winner to `~/.llamdrop/config.json`.
+- **IQ Quant Guard:** `IQ2` / `IQ3` / `IQ` quantizations automatically disable GPU offloading (`-ngl 0`) because Vulkan compute paths are incompatible with IQ kernels.
+- **Manual Override:** Force `"backend": "cpu"` or `"vulkan"` anytime via the **Config** menu or `~/.llamdrop/config.json`.
 
 ---
 
 ## Device Tiers and What They Mean
 
-llamdrop classifies every device into one of 5 tiers at launch. Your tier determines which models appear in the browser. *Note: We intentionally drop support for hardware tiers above High (16GB+) to focus exclusively on accessible hardware.*
+`classify_tier()` in `modules/specs.py` maps total RAM into 5 tiers (tiers above 24GB Desktop/Workstation were removed in `v0.10.0` to stay focused on accessible devices):
 
-| Tier | Available RAM | Typical devices |
+| Tier | Device RAM | Typical Devices |
 |---|---|---|
-| Micro | < 1 GB | Very old phones, minimal Linux |
-| Low | 1 – 3 GB | Budget Android phones, Raspberry Pi 4 (4GB) |
-| Low-Mid | 3 – 6 GB | Mid-range phones, older laptops |
-| Mid | 6 – 12 GB | Modern phones, mainstream laptops |
-| High | 12 – 16 GB+ | Flagship phones, gaming laptops |
+| Micro | `< 2 GB` | Entry-level phones, minimal Linux VMs |
+| Low | `2 – 4 GB` | Budget Android phones, Raspberry Pi 4 (4GB) |
+| Low-Mid | `4 – 6 GB` | Mid-range phones, older laptops |
+| Mid | `6 – 12 GB` | Modern phones, Raspberry Pi 5 (8GB), mainstream laptops |
+| High | `12 GB+` | Flagship phones, 12–24GB Linux laptops & desktops |
 
-**Hardware Restrictions & Overrides:**
-llamdrop enforces safety limits (like thermal throttling and battery thresholds) because mobile hardware isn't designed for sustained 100% CPU loads. While we enforce these out of the box to prevent damage or crashes, power users can override these limits (e.g. `allow_thermal_melt`) using `config.json` at their own risk.
+**Safety Limits & Power-User Overrides:**
+By default llamdrop checks battery level (`warn_battery_below: 15`), manages live RAM trimming, and filters out unsupported models. Power users can override any safeguard via `~/.llamdrop/config.json` (`backend`, `allow_thermal_melt`, manual `threads`/`context_size`/`batch_size`) or press `[U]` in the browser to unhide models exceeding physical RAM.
 
 ---
 
 ## Devices We Need Testers For
 
-**Android phones — Budget (4–6GB RAM)**
-- Helio G series (Redmi Note, Narzo, Poco M series)
-- Snapdragon 6xx (Galaxy A series, Moto G series)
-
-**Android phones — Mid-range (8GB RAM)**
-- Dimensity 8xx devices
-- Snapdragon 7xx devices
-
-**Android phones — Flagship (12GB+ RAM)**
-- Snapdragon 8 Gen series
-- Dimensity 9xxx series
-
-**Single Board Computers**
-- Raspberry Pi 4 (4GB and 8GB)
-- Raspberry Pi 5
-- Orange Pi 5
-- Rock Pi
-
-**Linux Devices**
-- Old Intel laptops (4–8GB RAM)
-- AMD budget laptops
+- **Android phones — Budget (4–6GB RAM):** Helio G series, Snapdragon 6xx
+- **Android phones — Mid-range (8GB RAM):** Dimensity 8xx, Snapdragon 7xx
+- **Android phones — Flagships (12GB+ RAM):** Snapdragon 8 Gen / Elite, Dimensity 9xxx
+- **Single Board Computers:** Raspberry Pi 4 (4GB/8GB), Raspberry Pi 5, Orange Pi 5, Rock Pi
+- **Linux Laptops & WSL2:** Older Intel/AMD laptops (4–8GB RAM), ARM64 laptops, Windows 11 WSL2
 
 ---
 
 ## Add Your Device
 
 1. Run llamdrop successfully on your device
-2. Run `llamdrop doctor` and note all the green checks
-3. Note the largest model that runs without crashing and its t/s speed
-4. Open a Pull Request editing `docs/DEVICES.md`
+2. Run `llamdrop doctor` and `llamdrop specs` to verify your profile
+3. Note the largest model that runs cleanly without OOM and its `t/s` benchmark speed
+4. Open a Pull Request editing `docs/DEVICES.md` in the main repository:
 
-Template:
+```text
+| Device Name | Chipset | XGB | Android/Termux or Linux | Model + Quant | ✅/❌/❓ | Notes |
 ```
-| Device Name | Chipset | X GB | Android/Termux or Linux | Model + Quant | ✅/❌/❓ | Notes |
-```
-
-*This list is 100% community-maintained. The more devices here, the more people llamdrop can confidently help.*
